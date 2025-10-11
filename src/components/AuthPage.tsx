@@ -46,16 +46,12 @@ export function AuthPage({ onLogin, onSignUp }: AuthPageProps) {
   };
 
   useEffect(() => {
-    // @ts-ignore - Ignoring env type error
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    // @ts-ignore - Ignoring window.google type error
     if (window.google) {
-      // @ts-ignore
       window.google.accounts.id.initialize({
         client_id: clientId,
         callback: handleGoogleResponse,
       });
-      // @ts-ignore
       window.google.accounts.id.renderButton(
         document.getElementById('googleSignInDiv'),
         { theme: 'outline', size: 'large', width: '100%' }
