@@ -1,20 +1,48 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Sidebar } from './Sidebar';
 import { CourseGrid } from './CourseGrid';
 import { CourseMaterials } from './CourseMaterials';
+import { ProfilePage } from './ProfilePage';
+import { UserManagement } from './UserManagement';
+import { AdminPanel } from './AdminPanel';
 import { Button } from './ui/button';
 import { Menu, X, LogOut } from 'lucide-react';
+import { getUserProfile } from '../firebaseConfig';
 
 interface DashboardProps {
-  user: { email: string; name: string };
+  user: { email: string; name: string; uid: string; photoURL?: string | null };
   onLogout: () => void;
 }
 
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel';
+
 export function Dashboard({ user, onLogout }: DashboardProps) {
+  const [currentView, setCurrentView] = useState<ViewType>('courses');
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [userRole, setUserRole] = useState<string>('client');
+
+  useEffect(() => {
+    // Load user role
+    getUserProfile(user.uid).then(profile => {
+      if (profile?.role) {
+        setUserRole(profile.role);
+      }
+    }).catch(err => console.warn('Could not load user role:', err));
+  }, [user.uid]);
 
   const handleBackToCourses = () => {
+    setSelectedCourse(null);
+    setCurrentView('courses');
+  };
+
+  const handleCourseSelect = (courseId: string) => {
+    setSelectedCourse(courseId);
+    setCurrentView('course-material');
+  };
+
+  const handleViewChange = (view: ViewType) => {
+    setCurrentView(view);
     setSelectedCourse(null);
   };
 
@@ -36,9 +64,10 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
       >
         <Sidebar
           user={user}
+          userRole={userRole}
           onLogout={onLogout}
-          selectedCourse={selectedCourse}
-          onCourseSelect={setSelectedCourse}
+          currentView={currentView}
+          onViewChange={handleViewChange}
           onClose={() => setSidebarOpen(false)}
         />
       </div>
@@ -91,13 +120,19 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
 
         {/* Content Area */}
         <div className="flex-1 overflow-auto">
-          {selectedCourse ? (
+          {currentView === 'profile' ? (
+            <ProfilePage user={user} />
+          ) : currentView === 'admin-panel' ? (
+            <AdminPanel currentUser={user} />
+          ) : currentView === 'user-management' ? (
+            <UserManagement currentUser={user} />
+          ) : currentView === 'course-material' && selectedCourse ? (
             <CourseMaterials
               courseId={selectedCourse}
               onBack={handleBackToCourses}
             />
           ) : (
-            <CourseGrid onCourseSelect={setSelectedCourse} />
+            <CourseGrid onCourseSelect={handleCourseSelect} />
           )}
         </div>
       </div>

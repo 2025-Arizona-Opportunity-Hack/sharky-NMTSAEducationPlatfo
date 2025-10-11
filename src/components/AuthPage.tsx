@@ -49,6 +49,7 @@ export function AuthPage() {
     setLoading(true);
 
     try {
+      // Create user account
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         signupEmail,
@@ -60,8 +61,16 @@ export function AuthPage() {
         displayName: signupName
       });
 
-      // Save user to Firestore
-      await saveUserToFirestore(userCredential.user, { displayName: signupName });
+      // Force refresh the user object to get updated displayName
+      await userCredential.user.reload();
+      const updatedUser = auth.currentUser;
+
+      // Save user to Firestore with displayName
+      await saveUserToFirestore(updatedUser || userCredential.user, {
+        displayName: signupName
+      });
+
+      console.log('Signup successful - user created and saved to Firestore');
     } catch (error: any) {
       console.error('Signup error:', error);
       setError(error.message || 'Failed to create account. Please try again.');

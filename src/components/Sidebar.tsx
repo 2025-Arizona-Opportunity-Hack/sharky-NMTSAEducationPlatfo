@@ -6,33 +6,90 @@ import {
   Home,
   Calendar,
   FileText,
-  Settings,
+  User,
   LogOut,
   X,
+  Users,
+  Shield,
 } from 'lucide-react';
 import { Separator } from './ui/separator';
 
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel';
+
 interface SidebarProps {
   user: { email: string; name: string };
+  userRole: string;
   onLogout: () => void;
-  selectedCourse: string | null;
-  onCourseSelect: (courseId: string | null) => void;
+  currentView: ViewType;
+  onViewChange: (view: ViewType) => void;
   onClose: () => void;
 }
 
 export function Sidebar({
   user,
+  userRole,
   onLogout,
-  selectedCourse,
-  onCourseSelect,
+  currentView,
+  onViewChange,
   onClose,
 }: SidebarProps) {
   const menuItems = [
-    { icon: Home, label: 'Dashboard', active: !selectedCourse, onClick: () => onCourseSelect(null) },
-    { icon: BookOpen, label: 'My Courses', active: false, onClick: () => onCourseSelect(null) },
-    { icon: Calendar, label: 'Calendar', active: false, onClick: () => {} },
-    { icon: FileText, label: 'Assignments', active: false, onClick: () => {} },
-    { icon: Settings, label: 'Settings', active: false, onClick: () => {} },
+    {
+      icon: Home,
+      label: 'Dashboard',
+      view: 'courses' as ViewType,
+      active: currentView === 'courses',
+      onClick: () => onViewChange('courses'),
+      visible: true
+    },
+    {
+      icon: BookOpen,
+      label: 'My Courses',
+      view: 'courses' as ViewType,
+      active: currentView === 'courses',
+      onClick: () => onViewChange('courses'),
+      visible: true
+    },
+    {
+      icon: User,
+      label: 'Profile',
+      view: 'profile' as ViewType,
+      active: currentView === 'profile',
+      onClick: () => onViewChange('profile'),
+      visible: true
+    },
+    {
+      icon: Shield,
+      label: 'Admin Panel',
+      view: 'admin-panel' as ViewType,
+      active: currentView === 'admin-panel',
+      onClick: () => onViewChange('admin-panel'),
+      visible: userRole === 'admin'
+    },
+    {
+      icon: Users,
+      label: 'User Management',
+      view: 'user-management' as ViewType,
+      active: currentView === 'user-management',
+      onClick: () => onViewChange('user-management'),
+      visible: userRole === 'admin'
+    },
+    {
+      icon: Calendar,
+      label: 'Calendar',
+      view: 'courses' as ViewType,
+      active: false,
+      onClick: () => {},
+      visible: true
+    },
+    {
+      icon: FileText,
+      label: 'Assignments',
+      view: 'courses' as ViewType,
+      active: false,
+      onClick: () => {},
+      visible: true
+    },
   ];
 
   return (
@@ -60,7 +117,7 @@ export function Sidebar({
       {/* Navigation */}
       <ScrollArea className="flex-1 px-3 py-4">
         <div className="space-y-1">
-          {menuItems.map((item, index) => (
+          {menuItems.filter(item => item.visible).map((item, index) => (
             <Button
               key={index}
               variant={item.active ? 'secondary' : 'ghost'}
