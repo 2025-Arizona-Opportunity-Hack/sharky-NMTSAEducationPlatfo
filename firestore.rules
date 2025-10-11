@@ -8,9 +8,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper function to check if user is admin
+    // Helper function to check if user is admin (safe version without circular dependency)
     function isAdmin() {
       return isSignedIn() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
@@ -21,7 +22,8 @@ service cloud.firestore {
 
     // Users collection rules
     match /users/{userId} {
-      // Allow users to read their own profile
+      // Allow users to read their own profile (even if it doesn't exist yet)
+      // Allow admins to read any profile
       allow read: if isOwner(userId) || isAdmin();
 
       // Allow users to create their own profile on signup
@@ -35,10 +37,8 @@ service cloud.firestore {
 
       // Only admins can delete users
       allow delete: if isAdmin();
-    }
 
-    // Admin collection for all users (read-only list for admins)
-    match /users/{userId} {
+      // Allow admins to list all users (for admin panel)
       allow list: if isAdmin();
     }
 

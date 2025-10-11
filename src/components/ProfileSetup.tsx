@@ -41,7 +41,8 @@ export function ProfileSetup({ user, onComplete }: ProfileSetupProps) {
     setError('');
 
     try {
-      await saveUserProfile(user.uid, {
+      console.log('Saving profile for user:', user.uid);
+      const result = await saveUserProfile(user.uid, {
         email: user.email,
         displayName: formData.fullName,
         photoURL: user.photoURL || null,
@@ -55,10 +56,20 @@ export function ProfileSetup({ user, onComplete }: ProfileSetupProps) {
         profileComplete: true,
       });
 
+      console.log('Profile saved successfully:', result);
+      console.log('Calling onComplete to redirect to dashboard');
       onComplete();
     } catch (error: any) {
       console.error('Profile setup error:', error);
-      setError(error.message || 'Failed to save profile. Please try again.');
+      console.error('Error code:', error.code);
+      console.error('Error message:', error.message);
+
+      // Show user-friendly error message
+      if (error.code === 'permission-denied') {
+        setError('Permission denied. Please make sure Firestore rules are deployed. Check console for details.');
+      } else {
+        setError(error.message || 'Failed to save profile. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

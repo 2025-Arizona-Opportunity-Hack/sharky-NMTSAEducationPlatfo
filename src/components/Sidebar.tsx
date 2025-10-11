@@ -11,10 +11,11 @@ import {
   X,
   Users,
   Shield,
+  Briefcase,
 } from 'lucide-react';
 import { Separator } from './ui/separator';
 
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel';
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
 
 interface SidebarProps {
   user: { email: string; name: string };
@@ -65,6 +66,14 @@ export function Sidebar({
       active: currentView === 'admin-panel',
       onClick: () => onViewChange('admin-panel'),
       visible: userRole === 'admin'
+    },
+    {
+      icon: Briefcase,
+      label: 'Professional Panel',
+      view: 'professional-panel' as ViewType,
+      active: currentView === 'professional-panel',
+      onClick: () => onViewChange('professional-panel'),
+      visible: userRole === 'professional' || userRole === 'admin'
     },
     {
       icon: Users,

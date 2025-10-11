@@ -5,6 +5,7 @@ import { CourseMaterials } from './CourseMaterials';
 import { ProfilePage } from './ProfilePage';
 import { UserManagement } from './UserManagement';
 import { AdminPanel } from './AdminPanel';
+import { ProfessionalPanel } from './ProfessionalPanel';
 import { Button } from './ui/button';
 import { Menu, X, LogOut } from 'lucide-react';
 import { getUserProfile } from '../firebaseConfig';
@@ -14,7 +15,7 @@ interface DashboardProps {
   onLogout: () => void;
 }
 
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel';
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
 
 export function Dashboard({ user, onLogout }: DashboardProps) {
   const [currentView, setCurrentView] = useState<ViewType>('courses');
@@ -124,6 +125,8 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
             <ProfilePage user={user} />
           ) : currentView === 'admin-panel' ? (
             <AdminPanel currentUser={user} />
+          ) : currentView === 'professional-panel' ? (
+            <ProfessionalPanel currentUser={user} />
           ) : currentView === 'user-management' ? (
             <UserManagement currentUser={user} />
           ) : currentView === 'course-material' && selectedCourse ? (

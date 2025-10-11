@@ -30,9 +30,9 @@ export function AuthPage() {
     setLoading(true);
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-      // Save user to Firestore
-      await saveUserToFirestore(userCredential.user);
+      await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+      console.log('Login successful - authentication verified');
+      // App.tsx will handle loading user profile from Firestore
     } catch (error: any) {
       console.error('Login error:', error);
       setError(error.message || 'Failed to sign in. Please check your credentials.');

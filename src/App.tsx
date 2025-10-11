@@ -14,12 +14,12 @@ export default function App() {
   useEffect(() => {
     console.log('Setting up auth listener...');
 
-    // Fallback timeout to prevent infinite loading - SHORT timeout
+    // Fallback timeout to prevent infinite loading
     const fallbackTimeout = setTimeout(() => {
       console.warn('Auth initialization timeout - forcing load complete');
       setLoading(false);
       setCheckingProfile(false);
-    }, 3000); // 3 second maximum wait
+    }, 5000); // 5 second maximum wait
 
     // Listen for authentication state changes
     const unsubscribe = onAuthStateChanged(
@@ -35,18 +35,31 @@ export default function App() {
             photoURL: firebaseUser.photoURL,
           });
 
-          // Try to save and get profile, but DON'T wait for it
-          saveUserToFirestore(firebaseUser).catch(err => console.warn('Firestore save failed:', err));
+          // Save user to Firestore (create or update)
+          try {
+            await saveUserToFirestore(firebaseUser);
+            console.log('User saved to Firestore successfully');
+          } catch (err) {
+            console.warn('Firestore save failed (non-critical):', err);
+          }
 
-          // Quick profile check with immediate timeout
-          getUserProfile(firebaseUser.uid)
-            .then(userProfile => {
-              setProfileComplete(userProfile?.profileComplete || false);
-            })
-            .catch(err => {
-              console.warn('Profile check failed:', err);
+          // Get user profile to check if setup is complete
+          try {
+            const userProfile = await getUserProfile(firebaseUser.uid);
+            console.log('User profile loaded:', userProfile);
+
+            if (userProfile && userProfile.profileComplete === true) {
+              console.log('Profile is complete');
+              setProfileComplete(true);
+            } else {
+              console.log('Profile is incomplete or not found');
               setProfileComplete(false);
-            });
+            }
+          } catch (err) {
+            console.warn('Profile check failed:', err);
+            // If profile doesn't exist, assume incomplete
+            setProfileComplete(false);
+          }
         } else {
           setUser(null);
           setProfileComplete(false);

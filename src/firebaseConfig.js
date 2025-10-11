@@ -75,6 +75,12 @@ export const saveUserToFirestore = async (user, additionalData = {}) => {
       return; // Exit gracefully - authentication still works
     }
 
+    // If user already exists, just return (don't overwrite)
+    if (userSnap.exists()) {
+      console.log('User already exists in Firestore, skipping save');
+      return;
+    }
+
     // Prepare user data - prioritize additionalData.displayName over user.displayName
     const displayName = additionalData.displayName || user.displayName || user.email?.split('@')[0] || 'User';
 
@@ -84,22 +90,16 @@ export const saveUserToFirestore = async (user, additionalData = {}) => {
       displayName: displayName,
       photoURL: user.photoURL || null,
       role: user.email === ADMIN_CREDENTIALS.email ? 'admin' : 'client', // Default to client
-      profileComplete: false,
-      createdAt: userSnap.exists() ? userSnap.data().createdAt : new Date().toISOString(),
+      profileComplete: false, // Will be set to true after profile setup
+      createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       ...additionalData
     };
 
-    // Only create if user doesn't exist, otherwise update
+    // Create new user document
     try {
-      if (!userSnap.exists()) {
-        await setDoc(userRef, userData);
-        console.log('User saved to Firestore:', userData);
-      } else {
-        // Update existing user with new data (merge to preserve existing fields)
-        await setDoc(userRef, userData, { merge: true });
-        console.log('User updated in Firestore:', userData);
-      }
+      await setDoc(userRef, userData);
+      console.log('New user created in Firestore:', { uid: userData.uid, email: userData.email, profileComplete: userData.profileComplete });
     } catch (error) {
       console.error('Firestore write error:', error);
       console.error('Error details:', {
@@ -122,10 +122,6 @@ export const saveUserProfile = async (uid, profileData) => {
   try {
     const userRef = doc(db, "users", uid);
 
-    // Get existing user data to preserve createdAt
-    const existingUser = await getDoc(userRef);
-    const createdAt = existingUser.exists() ? existingUser.data().createdAt : new Date().toISOString();
-
     // Hash sensitive information
     const hashedPhone = await hashData(profileData.phone);
     const hashedDOB = await hashData(profileData.dateOfBirth);
@@ -143,15 +139,20 @@ export const saveUserProfile = async (uid, profileData) => {
       zipCode: profileData.zipCode || '',
       role: profileData.role || (profileData.email === ADMIN_CREDENTIALS.email ? 'admin' : 'client'), // Use provided role or default
       profileComplete: true,
-      createdAt: createdAt, // Preserve original createdAt
       updatedAt: new Date().toISOString(),
     };
 
+    // Use merge: true to preserve any existing fields (like createdAt)
     await setDoc(userRef, userData, { merge: true });
-    console.log('User profile saved successfully');
+    console.log('User profile saved successfully:', { uid, profileComplete: true });
     return userData;
   } catch (error) {
     console.error('Error saving user profile:', error);
+    console.error('Error details:', {
+      code: error.code,
+      message: error.message,
+      stack: error.stack
+    });
     throw error;
   }
 };
@@ -163,9 +164,9 @@ export const getUserProfile = async (uid) => {
   try {
     const userRef = doc(db, "users", uid);
 
-    // Add timeout to prevent infinite loading - 2 second max
+    // Add timeout to prevent infinite loading - 5 second max
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Firestore timeout')), 2000)
+      setTimeout(() => reject(new Error('Firestore timeout')), 5000)
     );
 
     const userSnap = await Promise.race([
@@ -174,8 +175,15 @@ export const getUserProfile = async (uid) => {
     ]);
 
     if (userSnap.exists()) {
-      return userSnap.data();
+      const data = userSnap.data();
+      console.log('Profile data retrieved:', {
+        uid: data.uid,
+        email: data.email,
+        profileComplete: data.profileComplete
+      });
+      return data;
     }
+    console.log('No profile document found for user:', uid);
     return null;
   } catch (error) {
     console.warn('Error getting user profile (non-critical):', error.message);
