@@ -3,7 +3,7 @@ import { Sidebar } from './Sidebar';
 import { CourseGrid } from './CourseGrid';
 import { CourseMaterials } from './CourseMaterials';
 import { Button } from './ui/button';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 
 interface DashboardProps {
   user: { email: string; name: string };
@@ -60,7 +60,32 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               )}
             </Button>
             <h2>Learning Hub</h2>
-            <div className="w-10" /> {/* Spacer for centering */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onLogout}
+              title="Logout"
+            >
+              <LogOut className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Desktop Header */}
+        <div className="hidden lg:block border-b border-border bg-background sticky top-0 z-10">
+          <div className="px-6 py-4 flex items-center justify-between">
+            <h2 className="text-xl font-semibold">Learning Hub</h2>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">{user.name}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onLogout}
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
 
