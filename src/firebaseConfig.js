@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 // Your web app's Firebase configuration using environment variables
 const firebaseConfig = {
@@ -34,6 +35,7 @@ try {
 
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
 export { app };
@@ -99,11 +101,10 @@ export const uploadResource = async ({ file, shareType, selectedRoles, selectedU
 
 
 
-
-// Admin credentials (hardcoded for now)
+// Admin credentials from environment variables
+// Note: These are only used for client-side role comparison, not for authentication
 export const ADMIN_CREDENTIALS = {
-  email: import.meta.env.VITE_ADMIN_EMAIL,
-  password: import.meta.env.VITE_ADMIN_PASSWORD
+  email: import.meta.env.VITE_ADMIN_EMAIL || 'admin@nmtsa.edu'
 };
 
 // Simple hash function for sensitive data (client-side obfuscation)
