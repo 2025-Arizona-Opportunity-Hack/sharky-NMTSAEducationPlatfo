@@ -1,171 +1,207 @@
-import { useState, useEffect } from 'react';
 import { Card } from './ui/card';
 import { Progress } from './ui/progress';
-import { BookOpen, Clock, DollarSign, Eye, Lock, RefreshCw } from 'lucide-react';
-import { db } from '../firebaseConfig';
-import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
+import { BookOpen, Clock, Calendar } from 'lucide-react';
+import { ImageWithFallback } from './figma/ImageWithFallback';
+import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
-
-interface Course {
-  id: string;
-  title: string;
-  description: string;
-  instructor: string;
-  thumbnail?: string;
-  category?: string;
-  isPublic: boolean;
-  isPremium: boolean;
-  price?: number;
-  createdAt: any;
-}
+import { getCourses, getUserAssignments, getCourseById } from '../firebaseConfig';
 
 interface CourseGridProps {
   onCourseSelect: (courseId: string) => void;
   currentUser?: {
     uid: string;
-    email: string;
     name: string;
+    email: string;
   };
-  userRole?: string;
 }
 
-export function CourseGrid({ onCourseSelect, currentUser, userRole }: CourseGridProps) {
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
+export function CourseGrid({ onCourseSelect, currentUser }: CourseGridProps) {
+  const [activeTab, setActiveTab] = useState<'general' | 'assigned'>('general');
+  const [courses, setCourses] = useState<any[]>([]);
+  const [assignedCourses, setAssignedCourses] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  
   useEffect(() => {
     loadCourses();
-  }, [currentUser?.uid, userRole]);
+  }, []);
+
+  useEffect(() => {
+    if (currentUser && activeTab === 'assigned') {
+      loadAssignedCourses();
+    }
+  }, [currentUser, activeTab]);
 
   const loadCourses = async () => {
     try {
       setLoading(true);
-      setError('');
-      const coursesRef = collection(db, 'courses');
-
-      // Simple query - no index required
-      const snapshot = await getDocs(coursesRef);
-      let coursesList = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as Course[];
-
-      // Filter for public courses only (client-side filtering)
-      coursesList = coursesList.filter(course => course.isPublic === true);
-
-      // Sort by date (client-side)
-      coursesList.sort((a, b) => {
-        const aTime = a.createdAt?.toMillis() || 0;
-        const bTime = b.createdAt?.toMillis() || 0;
-        return bTime - aTime;
-      });
-
-      setCourses(coursesList);
-    } catch (error: any) {
+      const coursesData = await getCourses();
+      setCourses(coursesData);
+    } catch (error) {
       console.error('Error loading courses:', error);
-      setError('Failed to load courses');
     } finally {
       setLoading(false);
     }
   };
 
-  const getRandomColor = () => {
-    const colors = [
-      'bg-gradient-to-br from-blue-400 to-blue-600',
-      'bg-gradient-to-br from-purple-400 to-purple-600',
-      'bg-gradient-to-br from-green-400 to-green-600',
-      'bg-gradient-to-br from-orange-400 to-orange-600',
-      'bg-gradient-to-br from-pink-400 to-pink-600',
-      'bg-gradient-to-br from-teal-400 to-teal-600',
-    ];
-    return colors[Math.floor(Math.random() * colors.length)];
+  const loadAssignedCourses = async () => {
+    if (!currentUser) return;
+    
+    try {
+      setLoading(true);
+      const assignments = await getUserAssignments(currentUser.uid);
+      
+      // Get course details for each assignment
+      const coursesWithAssignments = [];
+      for (const assignment of assignments) {
+        try {
+          const course = await getCourseById((assignment as any).courseId);
+          coursesWithAssignments.push({
+            ...course,
+            assignment: assignment,
+            isAssigned: true,
+            assignedDate: (assignment as any).assignedDate,
+            dueDate: (assignment as any).dueDate,
+            progress: (assignment as any).progress || 0
+          });
+        } catch (error) {
+          console.error(`Error loading course ${(assignment as any).courseId}:`, error);
+        }
+      }
+
+      setAssignedCourses(coursesWithAssignments);
+    } catch (error) {
+      console.error('Error loading assigned courses:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  if (loading) {
-    return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center space-y-3">
-            <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto"></div>
-            <p className="text-muted-foreground">Loading courses...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const filteredCourses = activeTab === 'general' 
+    ? courses.filter(course => !course.isAssigned)
+    : assignedCourses;
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold mb-2">Learning Programs</h1>
-        <p className="text-base text-muted-foreground">
-          Explore music therapy training and educational resources
+    <div className="p-6 lg:p-8 max-w-7xl mx-auto bg-[#F9FEFF]">
+      <div className="mb-8">
+        <h1 className="text-[#120836] text-4xl lg:text-5xl font-bold mb-4">My Programs</h1>
+        <p className="text-[#252328] text-lg">
+          Continue learning where you left off
         </p>
       </div>
 
-      {error && (
-        <div className="bg-red-50 border-2 border-red-200 text-red-700 px-6 py-4 rounded-lg mb-6 text-base">
-          {error}
+      {/* Navigation Tabs */}
+      <div className="mb-8">
+        <div className="w-full lg:w-[calc((100%-2rem)/3)] md:w-[calc((100%-1rem)/2)] relative">
+          <div className="w-full rounded-2xl overflow-hidden bg-gray-100/50 p-0.5">
+            {/* Tabs container */}
+            <div className="relative flex h-10">
+              {/* Animated background slider */}
+              <div
+                className={`absolute inset-0 w-1/2 bg-white shadow-sm rounded-xl transition-transform duration-300 ease-out transform ${
+                  activeTab === 'general' ? 'translate-x-0' : 'translate-x-full'
+                }`}
+              />
+              
+              {/* Buttons */}
+              <Button
+                variant="ghost"
+                className={`relative z-10 flex-1 rounded-xl text-sm font-medium transition-colors duration-200 ${
+                  activeTab === 'general' 
+                    ? 'text-[#704EE6]' 
+                    : 'text-[#252328] hover:text-[#704EE6]'
+                }`}
+                onClick={() => setActiveTab('general')}
+              >
+                General Programs
+              </Button>
+              <Button
+                variant="ghost"
+                className={`relative z-10 flex-1 rounded-xl text-sm font-medium transition-colors duration-200 ${
+                  activeTab === 'assigned' 
+                    ? 'text-[#704EE6]' 
+                    : 'text-[#252328] hover:text-[#704EE6]'
+                }`}
+                onClick={() => setActiveTab('assigned')}
+              >
+                Assigned Content
+              </Button>
+            </div>
+          </div>
         </div>
-      )}
+      </div>
 
-      {courses.length === 0 ? (
-        <Card className="p-12 text-center">
-          <BookOpen className="h-20 w-20 mx-auto mb-4 text-muted-foreground opacity-50" />
-          <h3 className="text-xl font-semibold mb-2">No courses available yet</h3>
-          <p className="text-base text-muted-foreground mb-4">New programs will appear here</p>
-          <Button onClick={loadCourses} size="lg">
-            <RefreshCw className="h-5 w-5 mr-2" />
-            Refresh
-          </Button>
-        </Card>
+      {activeTab === 'assigned' && loading ? (
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="animate-spin h-8 w-8 border-4 border-[#704EE6] border-t-transparent rounded-full mb-4"></div>
+          <p className="text-[#252328]">Loading assigned content...</p>
+        </div>
+      ) : activeTab === 'assigned' && filteredCourses.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="w-16 h-16 mb-4 rounded-full bg-[#E4D7F6] flex items-center justify-center">
+            <Calendar className="h-8 w-8 text-[#704EE6]" />
+          </div>
+          <h3 className="text-lg font-semibold mb-2 text-[#120836]">No Assigned Content Yet</h3>
+          <p className="text-[#252328] max-w-md">
+            When your professional assigns you content or exercises, they will appear here.
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {courses.map((course) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+          {filteredCourses.map((course) => (
             <Card
               key={course.id}
-              className="overflow-hidden cursor-pointer transition-all hover:shadow-xl"
+              className="overflow-hidden cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 border border-[#E4D7F6] bg-[#F9FEFF]"
               onClick={() => onCourseSelect(course.id)}
             >
-              {/* Course Thumbnail or Color Banner */}
-              {course.thumbnail ? (
-                <div className="h-48 relative">
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    className="w-full h-full object-cover"
-                  />
+              {/* Course Image or Color Banner */}
+              <div className={`h-32 ${course.color} relative`}>
+                {course.imageUrl ? (
+                  <>
+                    <ImageWithFallback
+                      src={course.imageUrl}
+                      alt={course.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20" />
+                  </>
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20" />
+                )}
+                <div className="absolute top-4 left-4">
+                  <div className="h-10 w-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                    <BookOpen className="h-5 w-5 text-white" />
+                  </div>
                 </div>
-              ) : (
-                <div className={`h-48 ${getRandomColor()} relative flex items-center justify-center`}>
-                  <BookOpen className="h-16 w-16 text-white opacity-30" />
-                </div>
-              )}
+              </div>
 
               {/* Course Info */}
-              <div className="p-6 space-y-3">
+              <div className="p-5 space-y-4">
                 <div>
-                  <h3 className="text-xl font-bold mb-2">{course.title}</h3>
-                  {course.isPremium && (
-                    <span className="inline-block text-sm bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-semibold mb-2">
-                      💰 ${course.price || 'Premium'}
-                    </span>
-                  )}
-                  <p className="text-base text-muted-foreground line-clamp-3">
+                  <h3 className="mb-1">{course.title}</h3>
+                  <p className="text-sm text-muted-foreground">
                     {course.description}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t">
-                  <p className="text-sm text-muted-foreground">
-                    👤 {course.instructor}
-                  </p>
-                  {course.category && (
-                    <p className="text-sm text-primary font-medium mt-1">
-                      📚 {course.category}
-                    </p>
-                  )}
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Clock className="h-4 w-4" />
+                  <span>Instructor: {course.instructor}</span>
+                </div>
+
+                {course.isAssigned && course.dueDate && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Calendar className="h-4 w-4" />
+                    <span>Due: {new Date(course.dueDate).toLocaleDateString()}</span>
+                  </div>
+                )}
+
+                {/* Progress */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Progress</span>
+                    <span>{course.progress}%</span>
+                  </div>
+                  <Progress value={course.progress} />
                 </div>
               </div>
             </Card>

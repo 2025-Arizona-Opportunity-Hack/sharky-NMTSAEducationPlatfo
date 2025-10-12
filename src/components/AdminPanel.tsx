@@ -42,6 +42,8 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
     filterUsers();
   }, [users, searchTerm, roleFilter]);
 
+
+
   const loadUsers = async () => {
     try {
       setLoading(true);

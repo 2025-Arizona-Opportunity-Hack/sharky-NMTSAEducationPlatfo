@@ -1,7 +1,7 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, Timestamp, getDocs, updateDoc, deleteDoc } from "firebase/firestore";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, Timestamp, getDocs, updateDoc, deleteDoc, query, where } from "firebase/firestore";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
 
 // Your web app's Firebase configuration using environment variables
@@ -353,6 +353,297 @@ export const deleteResource = async (resourceId, resourceUrl) => {
     return { success: true };
   } catch (error) {
     console.error('Error deleting resource:', error);
+    throw error;
+  }
+};
+
+// Courses and Materials Management
+export const insertMockDataToFirestore = async () => {
+  try {
+    // Insert courses
+    const coursesData = [
+      {
+        id: '1',
+        title: 'Therapy Programs',
+        description: 'The core service NMTSA offers is individualized Neurologic Music Therapy sessions. Most often, these are weekly, hour-long, one-on-one sessions with the client\'s regular NMTSA therapist.',
+        color: 'bg-purple-800',
+        progress: 0,
+        instructor: 'NMTSA Team',
+        imageUrl: '/images/media/prog1.avif',
+        isAssigned: false,
+        createdAt: Timestamp.now()
+      },
+      {
+        id: '2',
+        title: 'Professional Development',
+        description: 'NMTSA provides the opportunity for other therapy professionals to come to our clinic for a period of consultation, collaboration, and self-study.',
+        color: 'bg-purple-800',
+        progress: 0,
+        instructor: 'NMTSA Team',
+        imageUrl: '/images/media/prog2.avif',
+        isAssigned: false,
+        createdAt: Timestamp.now()
+      },
+      {
+        id: '3',
+        title: 'Community Education',
+        description: 'Part of NMTSA\'s mission is to provide community education and training, related to positive behavioral and communication supports, for persons with autism and other neurologic impairments.',
+        color: 'bg-purple-800',
+        progress: 0,
+        instructor: 'NMTSA Team',
+        imageUrl: '/images/media/prog3.avif',
+        isAssigned: false,
+        createdAt: Timestamp.now()
+      },
+      {
+        id: '4',
+        title: 'Adapted Music Lessons',
+        description: 'Adapted Lessons are specialized private music lessons for individuals with disabilities. Teachers are Neurologic Music therapists who integrate therapeutic supports into the lesson to optimize learning.',
+        color: 'bg-purple-800',
+        progress: 0,
+        instructor: 'NMTSA Team',
+        imageUrl: '/images/media/prog4.avif',
+        isAssigned: false,
+        createdAt: Timestamp.now()
+      }
+    ];
+
+    // Insert each course
+    for (const course of coursesData) {
+      await setDoc(doc(db, 'courses', course.id), course);
+      console.log(`Course ${course.id} inserted successfully`);
+    }
+
+    // Insert course materials
+    const materialsData = {
+      '1': [
+        {
+          id: '1-1',
+          courseId: '1',
+          title: 'Introduction to Neurologic Music Therapy',
+          type: 'video',
+          url: 'https://example.com/nmt-intro',
+          duration: '15:30',
+          order: 1,
+          createdAt: Timestamp.now()
+        },
+        {
+          id: '1-2',
+          courseId: '1',
+          title: 'Therapy Session Guidelines',
+          type: 'pdf',
+          url: 'https://example.com/therapy-guidelines.pdf',
+          order: 2,
+          createdAt: Timestamp.now()
+        },
+        {
+          id: '1-3',
+          courseId: '1',
+          title: 'Client Assessment Forms',
+          type: 'document',
+          url: 'https://example.com/assessment.doc',
+          order: 3,
+          createdAt: Timestamp.now()
+        }
+      ],
+      '2': [
+        {
+          id: '2-1',
+          courseId: '2',
+          title: 'Professional Collaboration Opportunities',
+          type: 'text',
+          content: `# Professional Development at NMTSA
+
+NMTSA welcomes therapy professionals for consultation and collaboration.
+
+## What We Offer:
+- Clinical observation opportunities
+- Consultation with experienced NMT therapists
+- Self-study resources
+- Collaborative learning environment
+
+Join us to expand your therapeutic skills!`,
+          order: 1,
+          createdAt: Timestamp.now()
+        },
+        {
+          id: '2-2',
+          courseId: '2',
+          title: 'Application Process',
+          type: 'pdf',
+          url: 'https://example.com/pd-application.pdf',
+          order: 2,
+          createdAt: Timestamp.now()
+        }
+      ],
+      '3': [
+        {
+          id: '3-1',
+          courseId: '3',
+          title: 'Community Education Overview',
+          type: 'video',
+          url: 'https://example.com/community-edu',
+          duration: '12:20',
+          order: 1,
+          createdAt: Timestamp.now()
+        },
+        {
+          id: '3-2',
+          courseId: '3',
+          title: 'Training Programs Available',
+          type: 'document',
+          url: 'https://example.com/training-programs.doc',
+          order: 2,
+          createdAt: Timestamp.now()
+        },
+        {
+          id: '3-3',
+          courseId: '3',
+          title: 'Positive Behavioral Supports Guide',
+          type: 'pdf',
+          url: 'https://example.com/behavioral-supports.pdf',
+          order: 3,
+          createdAt: Timestamp.now()
+        }
+      ],
+      '4': [
+        {
+          id: '4-1',
+          courseId: '4',
+          title: 'What are Adapted Music Lessons?',
+          type: 'video',
+          url: 'https://example.com/adapted-lessons',
+          duration: '10:45',
+          order: 1,
+          createdAt: Timestamp.now()
+        },
+        {
+          id: '4-2',
+          courseId: '4',
+          title: 'Therapeutic Integration Techniques',
+          type: 'text',
+          content: `# Adapted Music Lessons
+
+Specialized private music lessons designed for individuals with disabilities.
+
+## Key Features:
+- Neurologic Music Therapist instructors
+- Therapeutic supports integrated into lessons
+- Individualized learning approaches
+- Focus on optimizing each student's potential
+
+Music education meets therapeutic support!`,
+          order: 2,
+          createdAt: Timestamp.now()
+        },
+        {
+          id: '4-3',
+          courseId: '4',
+          title: 'Lesson Registration Information',
+          type: 'pdf',
+          url: 'https://example.com/lesson-registration.pdf',
+          order: 3,
+          createdAt: Timestamp.now()
+        }
+      ]
+    };
+
+    // Insert all materials
+    for (const [courseId, materials] of Object.entries(materialsData)) {
+      for (const material of materials) {
+        await setDoc(doc(db, 'courseMaterials', material.id), material);
+        console.log(`Material ${material.id} for course ${courseId} inserted successfully`);
+      }
+    }
+
+    console.log('All mock data inserted successfully!');
+    return { success: true };
+  } catch (error) {
+    console.error('Error inserting mock data:', error);
+    throw error;
+  }
+};
+
+// Get all courses from Firestore
+export const getCourses = async () => {
+  try {
+    const coursesRef = collection(db, 'courses');
+    const snapshot = await getDocs(coursesRef);
+    return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+  } catch (error) {
+    console.error('Error getting courses:', error);
+    throw error;
+  }
+};
+
+// Get course by ID
+export const getCourseById = async (courseId) => {
+  try {
+    const docRef = doc(db, 'courses', courseId);
+    const docSnap = await getDoc(docRef);
+    
+    if (docSnap.exists()) {
+      return { id: docSnap.id, ...docSnap.data() };
+    } else {
+      throw new Error('Course not found');
+    }
+  } catch (error) {
+    console.error('Error getting course by ID:', error);
+    throw error;
+  }
+};
+
+// Get materials for a specific course
+export const getCourseMaterials = async (courseId) => {
+  try {
+    const materialsRef = collection(db, 'courseMaterials');
+    const q = query(materialsRef, where('courseId', '==', courseId));
+    const snapshot = await getDocs(q);
+    
+    const materials = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    // Sort by order
+    return materials.sort((a, b) => (a.order || 0) - (b.order || 0));
+  } catch (error) {
+    console.error('Error getting course materials:', error);
+    throw error;
+  }
+};
+
+// Create assignment (for admin/professional use)
+export const createAssignment = async (assignmentData) => {
+  try {
+    const docRef = await addDoc(collection(db, 'assignments'), {
+      ...assignmentData,
+      createdAt: Timestamp.now()
+    });
+    console.log('Assignment created with ID:', docRef.id);
+    return docRef.id;
+  } catch (error) {
+    console.error('Error creating assignment:', error);
+    throw error;
+  }
+};
+
+// Get assignments for a user
+export const getUserAssignments = async (userId) => {
+  try {
+    const assignmentsRef = collection(db, 'assignments');
+    const q = query(assignmentsRef, where('assignedTo', '==', userId));
+    const snapshot = await getDocs(q);
+    
+    return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+  } catch (error) {
+    console.error('Error getting user assignments:', error);
     throw error;
   }
 };
