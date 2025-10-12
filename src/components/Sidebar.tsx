@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Separator } from './ui/separator';
 
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel' | 'calendar';
 
 interface SidebarProps {
   user: { email: string; name: string };
@@ -86,9 +86,9 @@ export function Sidebar({
     {
       icon: Calendar,
       label: 'Calendar',
-      view: 'courses' as ViewType,
-      active: false,
-      onClick: () => {},
+      view: 'calendar' as ViewType,
+      active: currentView === 'calendar',
+      onClick: () => onViewChange('calendar'),
       visible: true
     },
     {
@@ -110,7 +110,7 @@ export function Sidebar({
             <div className="h-8 w-8 bg-sidebar-primary rounded-lg flex items-center justify-center">
               <BookOpen className="h-4 w-4 text-sidebar-primary-foreground" />
             </div>
-            <span className="text-sidebar-foreground">Learning Hub</span>
+            <span className="text-sidebar-foreground font-semibold">NMTSA</span>
           </div>
           <Button
             variant="ghost"
@@ -125,50 +125,55 @@ export function Sidebar({
 
       {/* Navigation */}
       <ScrollArea className="flex-1 px-3 py-4">
-        <div className="space-y-1">
-          {menuItems.filter(item => item.visible).map((item, index) => (
-            <Button
-              key={index}
-              variant={item.active ? 'secondary' : 'ghost'}
-              className="w-full justify-start"
-              onClick={() => {
-                item.onClick();
-                onClose();
-              }}
-            >
-              <item.icon className="h-4 w-4 mr-3" />
-              {item.label}
-            </Button>
-          ))}
-        </div>
+        <nav aria-label="Main navigation">
+          <div className="space-y-1">
+            {menuItems.filter(item => item.visible).map((item, index) => (
+              <Button
+                key={index}
+                variant={item.active ? 'secondary' : 'ghost'}
+                className="w-full justify-start text-base min-h-[44px] font-medium"
+                onClick={() => {
+                  item.onClick();
+                  onClose();
+                }}
+                aria-label={item.label}
+                aria-current={item.active ? 'page' : undefined}
+              >
+                <item.icon className="h-5 w-5 mr-3" aria-hidden="true" />
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        </nav>
       </ScrollArea>
 
       <Separator />
 
       {/* User Profile */}
       <div className="p-4 space-y-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3" role="group" aria-label="User profile">
           <Avatar>
-            <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">
+            <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground text-lg font-bold">
               {user.name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-sidebar-foreground truncate">
+            <p className="text-base font-semibold text-sidebar-foreground truncate">
               {user.name}
             </p>
-            <p className="text-xs text-sidebar-foreground/60 truncate">
+            <p className="text-sm text-sidebar-foreground/70 truncate">
               {user.email}
             </p>
           </div>
         </div>
         <Button
           variant="outline"
-          size="sm"
-          className="w-full justify-start"
+          size="default"
+          className="w-full justify-start min-h-[44px] text-base font-medium"
           onClick={onLogout}
+          aria-label="Logout from account"
         >
-          <LogOut className="h-4 w-4 mr-2" />
+          <LogOut className="h-4 w-4 mr-2" aria-hidden="true" />
           Logout
         </Button>
       </div>

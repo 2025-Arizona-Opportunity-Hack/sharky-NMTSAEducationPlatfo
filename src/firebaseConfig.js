@@ -36,6 +36,11 @@ export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
+// Configure Google provider to always show account selection
+googleProvider.setCustomParameters({
+  prompt: 'select_account'
+});
+
 // Admin credentials (hardcoded for now)
 export const ADMIN_CREDENTIALS = {
   email: import.meta.env.VITE_ADMIN_EMAIL,

@@ -6,6 +6,7 @@ import { ProfilePage } from './ProfilePage';
 import { UserManagement } from './UserManagement';
 import { AdminPanel } from './AdminPanel';
 import { ProfessionalPanel } from './ProfessionalPanel';
+import { Calendar } from './Calendar';
 import { Button } from './ui/button';
 import { Menu, X, LogOut } from 'lucide-react';
 import { getUserProfile } from '../firebaseConfig';
@@ -15,7 +16,7 @@ interface DashboardProps {
   onLogout: () => void;
 }
 
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel' | 'calendar';
 
 export function Dashboard({ user, onLogout }: DashboardProps) {
   const [currentView, setCurrentView] = useState<ViewType>('courses');
@@ -82,37 +83,42 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               variant="ghost"
               size="icon"
               onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label={sidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="min-h-[44px] min-w-[44px]"
             >
               {sidebarOpen ? (
-                <X className="h-5 w-5" />
+                <X className="h-6 w-6" aria-hidden="true" />
               ) : (
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" aria-hidden="true" />
               )}
             </Button>
-            <h2>Learning Hub</h2>
+            <h2 className="text-base font-bold truncate px-2">NMTSA - Education Platform</h2>
             <Button
               variant="ghost"
               size="icon"
               onClick={onLogout}
-              title="Logout"
+              aria-label="Logout"
+              className="min-h-[44px] min-w-[44px]"
             >
-              <LogOut className="h-5 w-5" />
+              <LogOut className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
         </div>
 
         {/* Desktop Header */}
-        <div className="hidden lg:block border-b border-border bg-background sticky top-0 z-10">
+        <div className="hidden lg:block border-b-2 border-border bg-background sticky top-0 z-10 shadow-sm">
           <div className="px-6 py-4 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Learning Hub</h2>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">{user.name}</span>
+            <h2 className="text-xl lg:text-2xl font-bold">NMTSA - Education Platform</h2>
+            <div className="flex items-center gap-4">
+              <span className="text-base font-medium text-foreground">{user.name}</span>
               <Button
                 variant="outline"
-                size="sm"
+                size="default"
                 onClick={onLogout}
+                className="min-h-[44px] text-base font-semibold"
+                aria-label="Logout from account"
               >
-                <LogOut className="h-4 w-4 mr-2" />
+                <LogOut className="h-4 w-4 mr-2" aria-hidden="true" />
                 Logout
               </Button>
             </div>
@@ -127,6 +133,10 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
             <AdminPanel currentUser={user} />
           ) : currentView === 'professional-panel' ? (
             <ProfessionalPanel currentUser={user} />
+          ) : currentView === 'calendar' ? (
+            <div className="p-6">
+              <Calendar />
+            </div>
           ) : currentView === 'user-management' ? (
             <UserManagement currentUser={user} />
           ) : currentView === 'course-material' && selectedCourse ? (

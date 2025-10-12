@@ -105,7 +105,7 @@ export function AuthPage() {
               <BookOpen className="h-6 w-6 text-primary-foreground" />
             </div>
           </div>
-          <h1>Learning Hub</h1>
+          <h1>NMTSA - Education Platform</h1>
           <p className="text-muted-foreground">
             Access your courses and learning materials
           </p>

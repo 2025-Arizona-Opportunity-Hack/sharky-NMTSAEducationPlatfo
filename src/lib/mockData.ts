@@ -5,6 +5,7 @@ export interface Course {
   color: string;
   progress: number;
   instructor: string;
+  image?: string;
 }
 
 export interface Material {
@@ -19,235 +20,375 @@ export interface Material {
 
 export const courses: Course[] = [
   {
-    id: '1',
-    title: 'Introduction to Web Development',
-    description: 'Learn the fundamentals of HTML, CSS, and JavaScript',
+    id: 'nmt-intro-001',
+    title: 'Introduction to Neuromuscular Therapy',
+    description: 'Comprehensive overview of NMT principles, history, and applications in modern healthcare',
     color: 'bg-blue-500',
-    progress: 65,
-    instructor: 'Dr. Sarah Johnson',
+    progress: 0,
+    instructor: 'Dr. Sarah Mitchell, PhD, LMT, NMT-C',
+    image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&h=600&auto=format&fit=crop&ar=4:3',
   },
   {
-    id: '2',
-    title: 'Data Structures and Algorithms',
-    description: 'Master essential computer science concepts',
+    id: 'nmt-fundamentals-002',
+    title: 'Understanding Myofascial Pain Patterns',
+    description: 'Deep dive into identifying and treating common myofascial pain patterns using NMT techniques',
     color: 'bg-purple-500',
-    progress: 40,
-    instructor: 'Prof. Michael Chen',
+    progress: 0,
+    instructor: 'James Richardson, MS, LMT, NMT-C',
+    image: 'https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=800&h=600&auto=format&fit=crop&ar=4:3',
   },
   {
-    id: '3',
-    title: 'Digital Marketing Fundamentals',
-    description: 'Learn modern marketing strategies and tactics',
+    id: 'ce-advanced-001',
+    title: 'Advanced NMT for Lower Back Pain',
+    description: 'Comprehensive CE course covering assessment and treatment protocols for chronic lower back pain',
     color: 'bg-green-500',
-    progress: 80,
-    instructor: 'Emma Williams',
+    progress: 0,
+    instructor: 'Dr. Michael Torres, DC, NMT-C, CMTPT',
+    image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&h=600&auto=format&fit=crop&ar=4:3',
   },
   {
-    id: '4',
-    title: 'Machine Learning Basics',
-    description: 'Introduction to AI and machine learning concepts',
+    id: 'client-basics-001',
+    title: 'What to Expect from Your First NMT Session',
+    description: 'A friendly guide for clients new to Neuromuscular Therapy, covering what happens during a session',
     color: 'bg-orange-500',
-    progress: 25,
-    instructor: 'Dr. James Rodriguez',
+    progress: 0,
+    instructor: 'Lisa Anderson, LMT, NMT-C',
+    image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&h=600&auto=format&fit=crop&ar=4:3',
   },
   {
-    id: '5',
-    title: 'Graphic Design Principles',
-    description: 'Create stunning visual designs',
+    id: 'clinical-trigger-001',
+    title: 'Advanced Trigger Point Therapy Techniques',
+    description: 'Master-level instruction in precision trigger point location and treatment protocols',
     color: 'bg-pink-500',
-    progress: 90,
-    instructor: 'Lisa Anderson',
+    progress: 0,
+    instructor: 'Dr. Amanda Foster, DO, NMT-C, FAAPM',
+    image: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&h=600&auto=format&fit=crop&ar=4:3',
   },
   {
-    id: '6',
-    title: 'Business Strategy',
-    description: 'Develop winning business strategies',
+    id: 'anatomy-muscles-001',
+    title: 'Muscular System Deep Dive for NMT',
+    description: 'Comprehensive study of muscular anatomy with focus on palpation and treatment implications',
     color: 'bg-indigo-500',
-    progress: 50,
-    instructor: 'Robert Thompson',
+    progress: 0,
+    instructor: 'Dr. Susan Harper, PhD, Anatomy, NMT-C',
+    image: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=800&h=600&auto=format&fit=crop&ar=4:3',
   },
 ];
 
 export const courseMaterials: Record<string, Material[]> = {
-  '1': [
+  'nmt-intro-001': [
     {
-      id: '1-1',
-      title: 'Welcome to Web Development',
+      id: 'nmt-intro-001-1',
+      title: 'Welcome to Neuromuscular Therapy',
       type: 'video',
-      url: 'https://example.com/video1',
-      duration: '10:24',
+      url: 'https://example.com/nmt-intro-welcome',
+      duration: '10:30',
       order: 1,
     },
     {
-      id: '1-2',
-      title: 'Course Syllabus',
+      id: 'nmt-intro-001-2',
+      title: 'Course Overview and Learning Objectives',
       type: 'pdf',
-      url: 'https://example.com/syllabus.pdf',
+      url: 'https://example.com/nmt-intro-syllabus.pdf',
       order: 2,
     },
     {
-      id: '1-3',
-      title: 'HTML Basics',
+      id: 'nmt-intro-001-3',
+      title: 'What is Neuromuscular Therapy?',
       type: 'text',
-      content: `# HTML Basics
+      content: `# What is Neuromuscular Therapy?
 
-HTML (HyperText Markup Language) is the standard markup language for creating web pages.
+Neuromuscular Therapy (NMT) is a specialized form of manual therapy that addresses pain and dysfunction in the soft tissues of the body.
 
-## Key Concepts:
-- Elements and Tags
-- Attributes
-- Document Structure
-- Semantic HTML
+## Core Principles:
+- Identification and treatment of trigger points
+- Assessment of postural and biomechanical dysfunction
+- Understanding pain referral patterns
+- Integration of multiple body systems
 
-Start with the basic structure and build from there!`,
+## Applications:
+- Chronic pain management
+- Sports injury rehabilitation
+- Postural correction
+- Preventive care
+
+NMT combines evidence-based techniques with comprehensive assessment to provide effective, lasting relief.`,
       order: 3,
     },
     {
-      id: '1-4',
-      title: 'CSS Fundamentals Tutorial',
+      id: 'nmt-intro-001-4',
+      title: 'History and Development of NMT',
       type: 'video',
-      url: 'https://example.com/video2',
-      duration: '15:30',
+      url: 'https://example.com/nmt-history',
+      duration: '15:45',
       order: 4,
     },
     {
-      id: '1-5',
-      title: 'Project Requirements',
+      id: 'nmt-intro-001-5',
+      title: 'NMT in Modern Healthcare',
       type: 'document',
-      url: 'https://example.com/requirements.doc',
+      url: 'https://example.com/nmt-modern-healthcare.doc',
       order: 5,
     },
     {
-      id: '1-6',
-      title: 'CSS Selectors Cheat Sheet',
+      id: 'nmt-intro-001-6',
+      title: 'Muscle Groups Reference Chart',
       type: 'image',
-      url: 'https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=800',
+      url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800',
       order: 6,
     },
   ],
-  '2': [
+  'nmt-fundamentals-002': [
     {
-      id: '2-1',
-      title: 'Introduction to Algorithms',
+      id: 'nmt-fundamentals-002-1',
+      title: 'Understanding Myofascial Pain',
       type: 'video',
-      url: 'https://example.com/video3',
-      duration: '20:15',
+      url: 'https://example.com/myofascial-pain-intro',
+      duration: '18:25',
       order: 1,
     },
     {
-      id: '2-2',
-      title: 'Big O Notation Explained',
+      id: 'nmt-fundamentals-002-2',
+      title: 'Trigger Point Theory and Science',
       type: 'text',
-      content: `# Understanding Big O Notation
+      content: `# Trigger Point Theory
 
-Big O notation describes the performance of an algorithm.
+Myofascial trigger points are hyperirritable spots in skeletal muscle that are associated with palpable nodules in taut bands.
 
-## Common Time Complexities:
-- O(1) - Constant time
-- O(log n) - Logarithmic time
-- O(n) - Linear time
-- O(n²) - Quadratic time
+## Characteristics:
+- Local tenderness and referred pain
+- Taut bands in affected muscle
+- Jump sign on palpation
+- Reproduction of patient's pain complaint
 
-Understanding these helps you write efficient code.`,
+## Types of Trigger Points:
+- Active: Causing current pain
+- Latent: Not causing current pain but may restrict movement
+- Satellite: Developed due to compensation
+- Attachment: Located at muscle-tendon junction
+
+## Treatment Approaches:
+1. Direct pressure techniques
+2. Stretch and release
+3. Post-isometric relaxation
+4. Neuromuscular re-education
+
+Understanding trigger point mechanisms is essential for effective NMT practice.`,
       order: 2,
     },
     {
-      id: '2-3',
-      title: 'Array Operations Guide',
+      id: 'nmt-fundamentals-002-3',
+      title: 'Common Pain Referral Patterns',
       type: 'pdf',
-      url: 'https://example.com/arrays.pdf',
+      url: 'https://example.com/pain-referral-patterns.pdf',
       order: 3,
     },
     {
-      id: '2-4',
-      title: 'Linked Lists Visualization',
+      id: 'nmt-fundamentals-002-4',
+      title: 'Pain Referral Pattern Diagrams',
       type: 'image',
-      url: 'https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=800',
+      url: 'https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=800',
       order: 4,
     },
   ],
-  '3': [
+  'ce-advanced-001': [
     {
-      id: '3-1',
-      title: 'Digital Marketing Overview',
+      id: 'ce-advanced-001-1',
+      title: 'Lower Back Pain Assessment Overview',
       type: 'video',
-      url: 'https://example.com/video4',
-      duration: '12:45',
+      url: 'https://example.com/lower-back-assessment',
+      duration: '25:15',
       order: 1,
     },
     {
-      id: '3-2',
-      title: 'SEO Best Practices',
+      id: 'ce-advanced-001-2',
+      title: 'Comprehensive Assessment Protocol',
       type: 'document',
-      url: 'https://example.com/seo.doc',
+      url: 'https://example.com/assessment-protocol.doc',
       order: 2,
     },
     {
-      id: '3-3',
-      title: 'Social Media Strategy Template',
-      type: 'pdf',
-      url: 'https://example.com/social.pdf',
+      id: 'ce-advanced-001-3',
+      title: 'Treatment Techniques for Lower Back Pain',
+      type: 'video',
+      url: 'https://example.com/lower-back-treatment',
+      duration: '35:40',
       order: 3,
     },
-  ],
-  '4': [
     {
-      id: '4-1',
-      title: 'What is Machine Learning?',
-      type: 'video',
-      url: 'https://example.com/video5',
-      duration: '18:20',
-      order: 1,
-    },
-    {
-      id: '4-2',
-      title: 'Linear Regression Explained',
-      type: 'text',
-      content: `# Linear Regression
-
-Linear regression is a fundamental machine learning algorithm.
-
-## Key Points:
-- Predicts continuous values
-- Uses a linear equation
-- Minimizes error through optimization
-- Foundation for more complex models
-
-Practice with real datasets to understand better!`,
-      order: 2,
-    },
-  ],
-  '5': [
-    {
-      id: '5-1',
-      title: 'Design Principles Introduction',
-      type: 'video',
-      url: 'https://example.com/video6',
-      duration: '14:10',
-      order: 1,
-    },
-    {
-      id: '5-2',
-      title: 'Color Theory Guide',
-      type: 'image',
-      url: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800',
-      order: 2,
-    },
-  ],
-  '6': [
-    {
-      id: '6-1',
-      title: 'Strategic Planning Framework',
+      id: 'ce-advanced-001-4',
+      title: 'Clinical Case Studies',
       type: 'pdf',
-      url: 'https://example.com/strategy.pdf',
+      url: 'https://example.com/lower-back-cases.pdf',
+      order: 4,
+    },
+  ],
+  'client-basics-001': [
+    {
+      id: 'client-basics-001-1',
+      title: 'Welcome to Your NMT Journey',
+      type: 'video',
+      url: 'https://example.com/client-welcome',
+      duration: '5:20',
       order: 1,
     },
     {
-      id: '6-2',
-      title: 'Case Study: Tech Startup Success',
-      type: 'document',
-      url: 'https://example.com/case.doc',
+      id: 'client-basics-001-2',
+      title: 'What Happens During Your First Session',
+      type: 'text',
+      content: `# Your First NMT Session: What to Expect
+
+We understand that starting any new therapy can feel uncertain. Here's what you can expect during your first Neuromuscular Therapy session.
+
+## Before Your Appointment:
+- Wear comfortable, loose-fitting clothing
+- Arrive 10 minutes early to complete intake forms
+- Bring a list of current medications and health conditions
+- Have specific goals or concerns in mind
+
+## During the Session:
+1. **Intake Interview (15-20 minutes)**
+   - Discussion of your health history
+   - Review of current pain or concerns
+   - Goal setting for treatment
+
+2. **Assessment (10-15 minutes)**
+   - Postural analysis
+   - Range of motion testing
+   - Palpation of affected areas
+
+3. **Treatment (30-45 minutes)**
+   - Targeted manual therapy techniques
+   - Trigger point therapy as needed
+   - Client education throughout
+
+4. **Home Care Instructions (5-10 minutes)**
+   - Self-care techniques
+   - Stretches or exercises
+   - Follow-up recommendations
+
+## After Your Session:
+- Drink plenty of water
+- Avoid strenuous activity for 24 hours
+- Note any changes in symptoms
+- Follow home care recommendations
+
+Remember, healing is a journey, and we're here to support you every step of the way!`,
       order: 2,
+    },
+    {
+      id: 'client-basics-001-3',
+      title: 'Preparing for Your Session',
+      type: 'pdf',
+      url: 'https://example.com/session-prep.pdf',
+      order: 3,
+    },
+    {
+      id: 'client-basics-001-4',
+      title: 'Common Questions About NMT',
+      type: 'video',
+      url: 'https://example.com/client-faq',
+      duration: '8:15',
+      order: 4,
+    },
+  ],
+  'clinical-trigger-001': [
+    {
+      id: 'clinical-trigger-001-1',
+      title: 'Advanced Trigger Point Identification',
+      type: 'video',
+      url: 'https://example.com/trigger-point-advanced',
+      duration: '28:35',
+      order: 1,
+    },
+    {
+      id: 'clinical-trigger-001-2',
+      title: 'Precision Palpation Techniques',
+      type: 'video',
+      url: 'https://example.com/precision-palpation',
+      duration: '22:10',
+      order: 2,
+    },
+    {
+      id: 'clinical-trigger-001-3',
+      title: 'Treatment Protocol Reference Guide',
+      type: 'pdf',
+      url: 'https://example.com/treatment-protocols.pdf',
+      order: 3,
+    },
+    {
+      id: 'clinical-trigger-001-4',
+      title: 'Trigger Point Location Charts',
+      type: 'image',
+      url: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800',
+      order: 4,
+    },
+  ],
+  'anatomy-muscles-001': [
+    {
+      id: 'anatomy-muscles-001-1',
+      title: 'Muscular System Overview',
+      type: 'video',
+      url: 'https://example.com/muscular-system-intro',
+      duration: '22:45',
+      order: 1,
+    },
+    {
+      id: 'anatomy-muscles-001-2',
+      title: 'Upper Body Musculature',
+      type: 'text',
+      content: `# Upper Body Musculature for NMT Practitioners
+
+Understanding the detailed anatomy of upper body muscles is essential for effective Neuromuscular Therapy.
+
+## Shoulder Girdle Complex:
+- **Trapezius**: Upper, middle, and lower fibers with distinct functions
+- **Levator Scapulae**: Common trigger point location
+- **Rhomboids**: Major and minor, important for scapular stability
+- **Serratus Anterior**: Scapular protraction and upward rotation
+
+## Rotator Cuff:
+- **Supraspinatus**: Abduction initiation
+- **Infraspinatus**: External rotation
+- **Teres Minor**: External rotation and adduction
+- **Subscapularis**: Internal rotation
+
+## Palpation Tips:
+1. Always establish clear anatomical landmarks
+2. Use appropriate pressure for each muscle layer
+3. Communicate with client about sensation
+4. Follow fiber direction during treatment
+
+## Treatment Implications:
+- Understand referral patterns for each muscle
+- Consider muscle interactions and compensation patterns
+- Assess both agonists and antagonists
+- Integrate postural considerations
+
+Mastery of muscular anatomy allows for precise, effective treatment and better clinical outcomes.`,
+      order: 2,
+    },
+    {
+      id: 'anatomy-muscles-001-3',
+      title: 'Lower Body Musculature',
+      type: 'video',
+      url: 'https://example.com/lower-body-muscles',
+      duration: '26:20',
+      order: 3,
+    },
+    {
+      id: 'anatomy-muscles-001-4',
+      title: 'Muscle Attachment Sites Reference',
+      type: 'pdf',
+      url: 'https://example.com/muscle-attachments.pdf',
+      order: 4,
+    },
+    {
+      id: 'anatomy-muscles-001-5',
+      title: 'Detailed Anatomy Illustrations',
+      type: 'image',
+      url: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=800',
+      order: 5,
     },
   ],
 };

@@ -4,22 +4,26 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import dotenv from 'dotenv';
 
-// Load environment variables
+// Load environment variables from .env file
+dotenv.config();
+
+// Load Firebase configuration from environment variables
 const firebaseConfig = {
-  apiKey: process.env.VITE_FIREBASE_API_KEY || "AIzaSyBcaIc3yjnYzeHajXHCAvXMMwOc9eSe9-c",
-  authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || "education-platform-a93f0.firebaseapp.com",
-  projectId: process.env.VITE_FIREBASE_PROJECT_ID || "education-platform-a93f0",
-  storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET || "education-platform-a93f0.firebasestorage.app",
-  messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "706612371803",
-  appId: process.env.VITE_FIREBASE_APP_ID || "1:706612371803:web:2a3b25c3c865eeaa583a7e",
-  measurementId: process.env.VITE_FIREBASE_MEASUREMENT_ID || "G-2JYSCM9JYD"
+  apiKey: process.env.VITE_FIREBASE_API_KEY,
+  authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.VITE_FIREBASE_APP_ID,
+  measurementId: process.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-// Admin credentials
-const ADMIN_EMAIL = "admin@nmtsa.edu";
-const ADMIN_PASSWORD = "Admin@2025!Nmtsa";
-const ADMIN_NAME = "Admin";
+// Admin credentials from environment variables
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_NAME = process.env.ADMIN_NAME;
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
