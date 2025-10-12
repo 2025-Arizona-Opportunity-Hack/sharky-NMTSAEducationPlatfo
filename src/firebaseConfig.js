@@ -1,8 +1,8 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, Timestamp, getDocs, updateDoc, deleteDoc } from "firebase/firestore";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
 
 // Your web app's Firebase configuration using environment variables
 const firebaseConfig = {
@@ -40,11 +40,7 @@ export const googleProvider = new GoogleAuthProvider();
 
 export { app };
 
-// Upload resource (video/pdf) to Firebase Storage and save metadata to Firestore
-import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { collection, addDoc, Timestamp } from 'firebase/firestore';
-
-export const uploadResource = async ({ file, shareType, selectedRoles, selectedUsers, currentUser }) => {
+export const uploadResource = async ({ file, shareType, selectedRoles, selectedUsers, isPaid = false, currentUser }) => {
   if (!file) throw new Error('No file provided');
   if (shareType === 'role' && (!selectedRoles || selectedRoles.length === 0)) throw new Error('No roles selected');
   if (shareType === 'user' && (!selectedUsers || selectedUsers.length === 0)) throw new Error('No users selected');
@@ -52,7 +48,6 @@ export const uploadResource = async ({ file, shareType, selectedRoles, selectedU
 
   console.log('uploadResource: Starting upload for user:', currentUser.uid);
   
-  const storage = getStorage(app);
   const storageRef = ref(storage, `resources/${Date.now()}_${file.name}`);
   
   console.log('uploadResource: Storage ref created:', storageRef.toString());
@@ -83,6 +78,7 @@ export const uploadResource = async ({ file, shareType, selectedRoles, selectedU
             url,
             type: file.type,
             sharedWith: shareType === 'role' ? { roles: selectedRoles } : { users: selectedUsers },
+            isPaid: isPaid,
             uploadedAt: Timestamp.now(),
             uploadedBy: currentUser?.uid || null,
           });
@@ -287,7 +283,6 @@ export const updateUserProfile = async (uid, updates) => {
 // Helper function to get all resources from Firestore
 export const getResources = async () => {
   try {
-    const { getDocs } = await import('firebase/firestore');
     const resourcesSnapshot = await getDocs(collection(db, 'resources'));
     const resources = [];
     
@@ -302,6 +297,62 @@ export const getResources = async () => {
     return resources;
   } catch (error) {
     console.error('Error fetching resources:', error);
+    throw error;
+  }
+};
+
+// Helper function to update resource metadata in Firestore
+export const updateResource = async (resourceId, updates) => {
+  if (!resourceId) throw new Error('Resource ID is required');
+
+  try {
+    const resourceRef = doc(db, 'resources', resourceId);
+    
+    const updateData = {
+      ...updates,
+      updatedAt: Timestamp.now(),
+    };
+
+    await setDoc(resourceRef, updateData, { merge: true });
+    console.log('Resource updated successfully:', resourceId);
+    return updateData;
+  } catch (error) {
+    console.error('Error updating resource:', error);
+    throw error;
+  }
+};
+
+// Helper function to delete a resource from Firestore and Storage
+export const deleteResource = async (resourceId, resourceUrl) => {
+  if (!resourceId) throw new Error('Resource ID is required');
+
+  try {
+    // Delete from Firestore
+    const resourceRef = doc(db, 'resources', resourceId);
+    await deleteDoc(resourceRef);
+    console.log('Resource deleted from Firestore:', resourceId);
+    
+    // Delete from Storage if URL is provided
+    if (resourceUrl) {
+      try {
+        // Extract the storage path from the URL
+        const url = new URL(resourceUrl);
+        const pathMatch = url.pathname.match(/\/o\/(.+?)\?/);
+        if (pathMatch) {
+          const storagePath = decodeURIComponent(pathMatch[1]);
+          const storageRef = ref(storage, storagePath);
+          await deleteObject(storageRef);
+          console.log('Resource deleted from Storage:', storagePath);
+        }
+      } catch (storageError) {
+        console.warn('Could not delete from storage (file may not exist):', storageError);
+        // Continue even if storage deletion fails
+      }
+    }
+    
+    return { success: true };
+  } catch (error) {
+    console.error('Error deleting resource:', error);
     throw error;
   }
 };

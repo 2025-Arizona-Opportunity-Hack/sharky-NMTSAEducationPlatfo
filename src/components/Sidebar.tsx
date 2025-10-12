@@ -12,15 +12,12 @@ import {
   Users,
   Shield,
   Briefcase,
-  Library,
 } from 'lucide-react';
 import { Separator } from './ui/separator';
 
-<<<<<<< HEAD
+
 type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel' | 'resource-view' | 'resource-upload';
-=======
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel' | 'content-library';
->>>>>>> 7bf031703bc3bbdcfe167c8564393505e9a0bc9d
+
 
 interface SidebarProps {
   user: { email: string; name: string };
@@ -41,14 +38,6 @@ export function Sidebar({
 }: SidebarProps) {
   const menuItems = [
     {
-      icon: FileText,
-      label: 'Learning Resources',
-      view: 'resource-view' as ViewType,
-      active: currentView === 'resource-view',
-      onClick: () => onViewChange('resource-view'),
-      visible: true
-    },
-    {
       icon: Home,
       label: 'Dashboard',
       view: 'courses' as ViewType,
@@ -57,19 +46,19 @@ export function Sidebar({
       visible: true
     },
     {
-      icon: Library,
-      label: 'Content Library',
-      view: 'content-library' as ViewType,
-      active: currentView === 'content-library',
-      onClick: () => onViewChange('content-library'),
-      visible: true
-    },
-    {
       icon: BookOpen,
       label: 'My Courses',
       view: 'courses' as ViewType,
-      active: currentView === 'courses' && currentView !== 'content-library',
+      active: currentView === 'courses',
       onClick: () => onViewChange('courses'),
+      visible: true
+    },
+    {
+      icon: FileText,
+      label: 'Learning Resources',
+      view: 'resource-view' as ViewType,
+      active: currentView === 'resource-view',
+      onClick: () => onViewChange('resource-view'),
       visible: true
     },
     {

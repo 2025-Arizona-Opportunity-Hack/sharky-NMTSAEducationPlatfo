@@ -14,6 +14,7 @@ export default function AdminResourceUpload() {
   const [shareType, setShareType] = useState('role');
   const [selectedRoles, setSelectedRoles] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
+  const [isPaid, setIsPaid] = useState(false);
   const [progress, setProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -102,6 +103,7 @@ export default function AdminResourceUpload() {
         shareType,
         selectedRoles,
         selectedUsers,
+        isPaid,
         currentUser: auth.currentUser
       });
       setSuccess('File uploaded and shared successfully!');
@@ -186,6 +188,24 @@ export default function AdminResourceUpload() {
             <p className="text-xs text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple users</p>
           </div>
         )}
+        
+        <div>
+          <Label htmlFor="resourceType">Resource Type</Label>
+          <select
+            id="resourceType"
+            value={isPaid ? 'paid' : 'free'}
+            onChange={(e) => setIsPaid(e.target.value === 'paid')}
+            className="block w-full border rounded p-2 mt-1"
+            disabled={uploading}
+          >
+            <option value="free">Free Resource</option>
+            <option value="paid">Paid Resource</option>
+          </select>
+          <p className="text-xs text-gray-500 mt-1">
+            {isPaid ? 'This resource will be marked as premium content' : 'This resource will be freely accessible'}
+          </p>
+        </div>
+        
         {progress > 0 && (
           <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2">
             <div

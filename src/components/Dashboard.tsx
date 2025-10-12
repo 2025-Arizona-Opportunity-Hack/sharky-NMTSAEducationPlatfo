@@ -8,7 +8,6 @@ import { AdminPanel } from './AdminPanel';
 import AdminResourceUpload from './AdminResourceUpload';
 import AdminResourceView from './AdminResourceView';
 import { ProfessionalPanel } from './ProfessionalPanel';
-import { ContentLibrary } from './ContentLibrary';
 import { Button } from './ui/button';
 import { Menu, X, LogOut } from 'lucide-react';
 import { getUserProfile } from '../firebaseConfig';
@@ -135,7 +134,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
           {currentView === 'profile' ? (
             <ProfilePage user={user} />
           ) : currentView === 'admin-panel' ? (
-            <EnhancedAdminPanel currentUser={user} />
+            <AdminPanel currentUser={user} />
           ) : currentView === 'professional-panel' ? (
             <ProfessionalPanel currentUser={user} />
           ) : currentView === 'user-management' ? (
