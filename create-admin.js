@@ -1,5 +1,5 @@
 // Run this script ONCE to create admin account
-// Usage: node create-admin.js
+// Usage: node create-admin.js 
 
 import { initializeApp } from 'firebase/app';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
