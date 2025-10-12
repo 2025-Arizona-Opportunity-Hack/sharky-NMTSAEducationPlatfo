@@ -29,11 +29,11 @@ Problems to Solve
 ## Tech Stack
 - Frontend: React(JavaScript/TypeScript framework), Vite, TailwindCSS
 - Backend: Firebase 
-- Database:Cloud Firestore (Firebase's NoSQL database), Firebase Storage (for file storage)
+- Database: Cloud Firestore (Firebase's NoSQL database), Firebase Storage (for file storage)
 - APIs: Firebase Authentication API, Firestore Database API, Firebase Storage API
 
 ## Getting Started
-Instructions on how to set up and run your project locally.
+Instructions on how to set up and run the project locally.
 
 # 1. Clone the repository
 git clone https://github.com/2025-Arizona-Opportunity-Hack/sharky-NMTSAEducationPlatfo.git
