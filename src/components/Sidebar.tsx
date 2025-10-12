@@ -117,10 +117,14 @@ export function Sidebar({
       <div className="p-4 border-b border-sidebar-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-sidebar-primary rounded-lg flex items-center justify-center">
-              <BookOpen className="h-4 w-4 text-sidebar-primary-foreground" />
+            <div className="h-8 w-8 rounded-lg overflow-hidden">
+              <img 
+                src="/images/logo.jpg" 
+                alt="NMTSA Logo" 
+                className="h-full w-full object-contain"
+              />
             </div>
-            <span className="text-sidebar-foreground">Learning Hub</span>
+            <span className="text-sidebar-foreground">NMTSA Hub</span>
           </div>
           <Button
             variant="ghost"

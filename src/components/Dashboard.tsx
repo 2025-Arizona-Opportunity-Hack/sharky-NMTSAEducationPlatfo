@@ -99,7 +99,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
                 <Menu className="h-5 w-5" />
               )}
             </Button>
-            <h2>Learning Hub</h2>
+            <h2>NMTSA Hub</h2>
             <Button
               variant="ghost"
               size="icon"
@@ -114,7 +114,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
         {/* Desktop Header */}
         <div className="hidden lg:block border-b border-border bg-background sticky top-0 z-10">
           <div className="px-6 py-4 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Learning Hub</h2>
+            <h2 className="text-xl font-semibold">NMTSA Hub</h2>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">{user.name}</span>
               <Button

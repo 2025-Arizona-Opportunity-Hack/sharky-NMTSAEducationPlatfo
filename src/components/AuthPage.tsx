@@ -4,7 +4,6 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { BookOpen } from 'lucide-react';
 import { auth, googleProvider, saveUserToFirestore } from '../firebaseConfig';
 import {
   signInWithEmailAndPassword,
@@ -101,11 +100,15 @@ export function AuthPage() {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center space-y-2">
           <div className="flex justify-center">
-            <div className="h-12 w-12 bg-primary rounded-lg flex items-center justify-center">
-              <BookOpen className="h-6 w-6 text-primary-foreground" />
+            <div className="h-20 w-20 rounded-lg overflow-hidden">
+              <img 
+                src="/images/logo.jpg" 
+                alt="NMTSA Logo" 
+                className="h-full w-full object-contain"
+              />
             </div>
           </div>
-          <h1>Learning Hub</h1>
+          <h1>NMTSA Learning Hub</h1>
           <p className="text-muted-foreground">
             Access your courses and learning materials
           </p>
