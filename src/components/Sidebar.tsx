@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Separator } from './ui/separator';
 
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel' | 'resource-view' | 'resource-upload';
 
 interface SidebarProps {
   user: { email: string; name: string };
@@ -35,6 +35,14 @@ export function Sidebar({
   onClose,
 }: SidebarProps) {
   const menuItems = [
+    {
+      icon: FileText,
+      label: 'Learning Resources',
+      view: 'resource-view' as ViewType,
+      active: currentView === 'resource-view',
+      onClick: () => onViewChange('resource-view'),
+      visible: true
+    },
     {
       icon: Home,
       label: 'Dashboard',

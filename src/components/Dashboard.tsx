@@ -5,6 +5,8 @@ import { CourseMaterials } from './CourseMaterials';
 import { ProfilePage } from './ProfilePage';
 import { UserManagement } from './UserManagement';
 import { AdminPanel } from './AdminPanel';
+import AdminResourceUpload from './AdminResourceUpload';
+import AdminResourceView from './AdminResourceView';
 import { ProfessionalPanel } from './ProfessionalPanel';
 import { Button } from './ui/button';
 import { Menu, X, LogOut } from 'lucide-react';
@@ -15,7 +17,7 @@ interface DashboardProps {
   onLogout: () => void;
 }
 
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel' | 'resource-view' | 'resource-upload';
 
 export function Dashboard({ user, onLogout }: DashboardProps) {
   const [currentView, setCurrentView] = useState<ViewType>('courses');
@@ -45,6 +47,10 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
   const handleViewChange = (view: ViewType) => {
     setCurrentView(view);
     setSelectedCourse(null);
+  };
+
+  const handleNavigateToUpload = () => {
+    setCurrentView('resource-upload');
   };
 
   return (
@@ -129,6 +135,10 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
             <ProfessionalPanel currentUser={user} />
           ) : currentView === 'user-management' ? (
             <UserManagement currentUser={user} />
+          ) : currentView === 'resource-view' ? (
+            <AdminResourceView onNavigateToUpload={handleNavigateToUpload} />
+          ) : currentView === 'resource-upload' && userRole === 'admin' ? (
+            <AdminResourceUpload />
           ) : currentView === 'course-material' && selectedCourse ? (
             <CourseMaterials
               courseId={selectedCourse}

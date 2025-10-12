@@ -36,6 +36,70 @@ export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
+export { app };
+
+// Upload resource (video/pdf) to Firebase Storage and save metadata to Firestore
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { collection, addDoc, Timestamp } from 'firebase/firestore';
+
+export const uploadResource = async ({ file, shareType, selectedRoles, selectedUsers, currentUser }) => {
+  if (!file) throw new Error('No file provided');
+  if (shareType === 'role' && (!selectedRoles || selectedRoles.length === 0)) throw new Error('No roles selected');
+  if (shareType === 'user' && (!selectedUsers || selectedUsers.length === 0)) throw new Error('No users selected');
+  if (!currentUser) throw new Error('User must be authenticated');
+
+  console.log('uploadResource: Starting upload for user:', currentUser.uid);
+  
+  const storage = getStorage(app);
+  const storageRef = ref(storage, `resources/${Date.now()}_${file.name}`);
+  
+  console.log('uploadResource: Storage ref created:', storageRef.toString());
+  
+  const uploadTask = uploadBytesResumable(storageRef, file);
+
+  return new Promise((resolve, reject) => {
+    uploadTask.on('state_changed',
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        console.log('Upload progress:', progress + '%');
+      },
+      (err) => {
+        console.error('Upload failed:', err);
+        console.error('Error code:', err.code);
+        console.error('Error message:', err.message);
+        reject(err);
+      },
+      async () => {
+        try {
+          console.log('Upload completed, getting download URL...');
+          const url = await getDownloadURL(uploadTask.snapshot.ref);
+          console.log('Download URL obtained:', url);
+          
+          console.log('Saving metadata to Firestore...');
+          await addDoc(collection(db, 'resources'), {
+            name: file.name,
+            url,
+            type: file.type,
+            sharedWith: shareType === 'role' ? { roles: selectedRoles } : { users: selectedUsers },
+            uploadedAt: Timestamp.now(),
+            uploadedBy: currentUser?.uid || null,
+          });
+          console.log('Metadata saved successfully');
+          resolve(url);
+        } catch (err) {
+          console.error('Error in upload completion:', err);
+          reject(err);
+        }
+      }
+    );
+  });
+};
+
+
+
+
+
+
 // Admin credentials (hardcoded for now)
 export const ADMIN_CREDENTIALS = {
   email: import.meta.env.VITE_ADMIN_EMAIL,
@@ -215,6 +279,28 @@ export const updateUserProfile = async (uid, updates) => {
     return updatedData;
   } catch (error) {
     console.error('Error updating user profile:', error);
+    throw error;
+  }
+};
+
+// Helper function to get all resources from Firestore
+export const getResources = async () => {
+  try {
+    const { getDocs } = await import('firebase/firestore');
+    const resourcesSnapshot = await getDocs(collection(db, 'resources'));
+    const resources = [];
+    
+    resourcesSnapshot.forEach((doc) => {
+      resources.push({
+        id: doc.id,
+        ...doc.data()
+      });
+    });
+    
+    console.log('Resources fetched:', resources.length);
+    return resources;
+  } catch (error) {
+    console.error('Error fetching resources:', error);
     throw error;
   }
 };
