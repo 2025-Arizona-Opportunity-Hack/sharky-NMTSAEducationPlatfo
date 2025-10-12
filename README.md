@@ -2,18 +2,17 @@
 # NMTSA Education Platform - Team Sharky
 
 ## Quick Links 🔗
-- [Live Demo](your-deployed-url-here)
-- [DevPost Project](your-devpost-url-here)
-- [Demo Video](your-video-url-here)
+- [DevPost Project](https://devpost.com/software/sharky-y52zxk)
+- [Demo Video](https://youtu.be/4TOdgJoNeq8)
 - [Team Slack Channel](https://opportunity-hack.slack.com/app_redirect?channel=sharky)
 - [Nonprofit Partner: NMTSA](https://ohack.dev/nonprofit/D41SIwT6pc48JNy5zUX7)
-- [Design Mockups (Figma)](your-figma-url-here)
+
 
 ## Team Sharky 🦈
-- **Project Lead**: Mitansh Maheshwari ([@GitHub_username](GitHub_profile_link))
-- **Team Member 2**: Name ([@GitHub_username](GitHub_profile_link))
-- **Team Member 3**: Name ([@GitHub_username](GitHub_profile_link))
-- **Team Member 4**: Name ([@GitHub_username](GitHub_profile_link))
+Krystal Truong (https://github.com/ktruong0712)
+Tan Nguyen (https://github.com/TQuanNg)
+Mitansh Maheshwari (account got banned, username - mitanshm680)
+Mitansh Maheshwari (another account got banned, username - mitansh680)
 
 ## Problem Statement 🎯
 
@@ -169,30 +168,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - All the mentors and judges for their guidance
 
 ## Screenshots 📸
-[Add screenshots or GIFs of your application here]
+<img width="1913" height="873" alt="image" src="https://github.com/user-attachments/assets/8414a2a9-b68b-4375-97e1-2915efa545b1" />
+<img width="1915" height="869" alt="image" src="https://github.com/user-attachments/assets/a228bb5a-a786-40f4-88c7-7dd7be7fbd94" />
 
 ## Contact 📧
-For questions or feedback, please reach out to [Team Lead Name] at [email/contact info]
-
-## Submission Checklist ✅
-- [x] Public GitHub repository
-- [x] MIT License added
-- [x] Comprehensive README.md
-- [ ] DevPost project submitted
-- [ ] Demo video (4 minutes or less)
-- [ ] Live demo link added
-- [ ] Team info updated
-- [ ] Screenshots added
-- [ ] All team members added to repository
-
-# Examples
-Examples of stellar readmes:
-- ✨ [2019 Team 3](https://github.com/2019-Arizona-Opportunity-Hack/Team-3)
-- ✨ [2019 Team 6](https://github.com/2019-Arizona-Opportunity-Hack/Team-6)
-- ✨ [2020 Team 2](https://github.com/2020-opportunity-hack/Team-02)
-- ✨ [2020 Team 4](https://github.com/2020-opportunity-hack/Team-04)
-- ✨ [2020 Team 8](https://github.com/2020-opportunity-hack/Team-08)
-- ✨ [2020 Team 12](https://github.com/2020-opportunity-hack/Team-12)
+For questions or feedback, please reach out to Tan Nguyen at ntminhquan2106@gmail.com
 
 Examples of winning DevPost submissions:
 - [1st place 2024](https://devpost.com/software/nature-s-edge-wildlife-and-reptile-rescue)
