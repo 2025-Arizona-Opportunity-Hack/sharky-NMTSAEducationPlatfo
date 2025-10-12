@@ -11,32 +11,46 @@
 @Mitansh Maheshwari (on Slack)
 
 ## Team "sharky"
-- [Team Member 1](GitHub profile link)
-- [Team Member 2](GitHub profile link)
-- [Team Member 3](GitHub profile link)
-<!-- Add all team members -->
+- Krystal Truong (https://github.com/ktruong0712) 
+- Tan Nguyen (https://github.com/TQuanNg)
+- Mitansh Maheshwari (account got banned, username - mitanshm680)
+- Mitansh Maheshwari (another account got banned, username - mitansh680)
+
 
 ## Project Overview
-Brief description of your project and its goals.
+Neurologic Music Therapy Services of Arizona (NMTSA) partners with individuals impacted by disability to change lives through the brain's response to music, optimizing body and brain connections while assuming the competence of all.
+Problems to Solve
+- Content Management: Need a password-protected educational section to share dozens of training videos, research articles, and client resources currently scattered across Google Drive
+- Inefficient Client Access: Time-consuming manual sharing of educational materials that aren't available on the website but should be accessible to clients
+- Unclear Service Communication: Website doesn't effectively communicate their story, paid services, free volunteer/educational opportunities, and accepted funding sources to potential donors and clients
+- Outdated Website Design: Current website feels outdated with too many words and lacks modern, scalable design despite having a Wix site in progress
+- Difficult Donation Process: Need to make it easy for people to donate and support their work, with clear calls-to-action for fundraising
 
 ## Tech Stack
-- Frontend: 
-- Backend: 
-- Database: 
-- APIs: 
-<!-- Add/modify as needed -->
-
+- Frontend: React(JavaScript/TypeScript framework), Vite, TailwindCSS
+- Backend: Firebase 
+- Database:Cloud Firestore (Firebase's NoSQL database), Firebase Storage (for file storage)
+- APIs: Firebase Authentication API, Firestore Database API, Firebase Storage API
 
 ## Getting Started
 Instructions on how to set up and run your project locally.
 
-```bash
-# Example commands
-git clone [your-repo-link]
-cd [your-repo-name]
+# 1. Clone the repository
+git clone https://github.com/2025-Arizona-Opportunity-Hack/sharky-NMTSAEducationPlatfo.git
+
+# 2. Navigate to the project directory
+cd sharky-NMTSAEducationPlatfo
+
+# 3. Install dependencies
 npm install
-npm start
-```
+
+# 4. Create and configure environment variables
+cp example.env .env
+
+# Edit .env file with your Firebase configuration values
+
+# 5. Start the development server
+npm run dev
 
 
 ## Checklist for the final submission
@@ -46,13 +60,13 @@ npm start
 ### 1/DevPost
 - [ ] Submit a [DevPost project to this DevPost page for our hackathon](https://opportunity-hack-2025-arizona.devpost.com/) - see our [YouTube Walkthrough](https://youtu.be/rsAAd7LXMDE) or a more general one from DevPost [here](https://www.youtube.com/watch?v=vCa7QFFthfU)
 - [ ] Your DevPost final submission demo video should be 4 minutes or less
-- [ ] Link your team to your DevPost project on ohack.dev in [your team dashboard](https://www.ohack.dev/hack/2025_fall/manageteam)
-- [ ] Link your GitHub repo to your DevPost project on the DevPost submission form under "Try it out" links
+- [x] Link your team to your DevPost project on ohack.dev in [your team dashboard](https://www.ohack.dev/hack/2025_fall/manageteam)
+- [x] Link your GitHub repo to your DevPost project on the DevPost submission form under "Try it out" links
 
 ### 2/GitHub
-- [ ] Add everyone on your team to your GitHub repo [YouTube Walkthrough](https://youtu.be/kHs0jOewVKI)
-- [ ] Make sure your repo is public
-- [ ] Make sure your repo has a MIT License
+- [x] Add everyone on your team to your GitHub repo [YouTube Walkthrough](https://youtu.be/kHs0jOewVKI)
+- [x] Make sure your repo is public
+- [x] Make sure your repo has a MIT License
 - [ ] Make sure your repo has a detailed README.md (see below for details)
 
 
@@ -63,27 +77,10 @@ Your readme should be a one-stop-shop for the judges to understand your project.
 - Slack channel
 - Problem statement
 - Tech stack
-- Link to your working project on the web so judges can try it out
-- Link to your DevPost project
+- Link to DevPost project: http://devpost.com/software/sharky-y52zxk?ref_content=my-projects-tab&ref_feature=my_projects
 - Link to your final demo video
 - Instructions on how to run your project
 - Any other relevant links (e.g. Figma, GitHub repos for any open source libraries you used, etc.)
 
 
 You'll use this repo as your resume in the future, so make it shine! 🌟
-
-# Examples
-Examples of stellar readmes:
-- ✨ [2019 Team 3](https://github.com/2019-Arizona-Opportunity-Hack/Team-3)
-- ✨ [2019 Team 6](https://github.com/2019-Arizona-Opportunity-Hack/Team-6)
-- ✨ [2020 Team 2](https://github.com/2020-opportunity-hack/Team-02)
-- ✨ [2020 Team 4](https://github.com/2020-opportunity-hack/Team-04)
-- ✨ [2020 Team 8](https://github.com/2020-opportunity-hack/Team-08)
-- ✨ [2020 Team 12](https://github.com/2020-opportunity-hack/Team-12)
-
-Examples of winning DevPost submissions:
-- [1st place 2024](https://devpost.com/software/nature-s-edge-wildlife-and-reptile-rescue)
-- [2nd place 2024](https://devpost.com/software/team13-kidcoda-steam)
-- [1st place 2023](https://devpost.com/software/preservation-partners-search-engine)
-- [1st place 2019](https://devpost.com/software/zuri-s-dashboard)
-- [1st place 2018](https://devpost.com/software/matthews-crossing-data-manager-oj4ica)
