@@ -46,8 +46,7 @@ npm install
 
 # 4. Create and configure environment variables
 cp example.env .env
-
-# Edit .env file with your Firebase configuration values
+Edit .env file with your Firebase configuration values
 
 # 5. Start the development server
 npm run dev
