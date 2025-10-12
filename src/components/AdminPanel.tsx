@@ -11,10 +11,14 @@ import {
   User as UserIcon,
   Search,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  BookOpen,
+  UserPlus
 } from 'lucide-react';
 import { db } from '../firebaseConfig';
 import { collection, getDocs, doc, updateDoc, query, orderBy } from 'firebase/firestore';
+import { AssignmentModal } from './AssignmentModal';
+import { courses } from '../lib/mockData';
 
 interface AdminPanelProps {
   currentUser: {
@@ -33,6 +37,11 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
   const [updating, setUpdating] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'professional' | 'client'>('all');
+  const [activeTab, setActiveTab] = useState<'users' | 'courses'>('users');
+  const [assignmentModal, setAssignmentModal] = useState<{
+    isOpen: boolean;
+    course: any;
+  }>({ isOpen: false, course: null });
 
   useEffect(() => {
     loadUsers();
@@ -140,6 +149,19 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
     }
   };
 
+  const handleOpenAssignmentModal = (course: any) => {
+    setAssignmentModal({ isOpen: true, course });
+  };
+
+  const handleCloseAssignmentModal = () => {
+    setAssignmentModal({ isOpen: false, course: null });
+  };
+
+  const handleAssignmentComplete = () => {
+    setSuccess('Course assigned successfully!');
+    setTimeout(() => setSuccess(''), 3000);
+  };
+
   const stats = {
     total: users.length,
     admins: users.filter(u => u.role === 'admin').length,
@@ -189,6 +211,28 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
         </div>
       )}
 
+      {/* Tabs Navigation */}
+      <Card className="p-2">
+        <div className="flex gap-2">
+          <Button
+            variant={activeTab === 'users' ? 'default' : 'ghost'}
+            onClick={() => setActiveTab('users')}
+            className="flex-1"
+          >
+            <Users className="h-4 w-4 mr-2" />
+            User Management
+          </Button>
+          <Button
+            variant={activeTab === 'courses' ? 'default' : 'ghost'}
+            onClick={() => setActiveTab('courses')}
+            className="flex-1"
+          >
+            <BookOpen className="h-4 w-4 mr-2" />
+            Course Assignment
+          </Button>
+        </div>
+      </Card>
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="p-4">
@@ -229,104 +273,162 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
         </Card>
       </div>
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="search">Search Users</Label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="search"
-                type="text"
-                placeholder="Search by name or email..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="role-filter">Filter by Role</Label>
-            <select
-              id="role-filter"
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value as any)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="all">All Roles</option>
-              <option value="admin">Administrators</option>
-              <option value="professional">Professionals</option>
-              <option value="client">Clients</option>
-            </select>
-          </div>
-        </div>
-      </Card>
-
-      {/* Users List */}
-      <Card className="p-6">
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold mb-4">
-            Users ({filteredUsers.length})
-          </h2>
-
-          {filteredUsers.map((user) => (
-            <div
-              key={user.id}
-              className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors gap-4"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {getRoleIcon(user.role)}
-                  <h3 className="font-semibold truncate">{user.displayName || 'Unknown'}</h3>
-                  {user.uid === currentUser.uid && (
-                    <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">You</span>
-                  )}
-                  <span className={`text-xs px-2 py-1 rounded border ${getRoleColor(user.role)}`}>
-                    {getRoleLabel(user.role)}
-                  </span>
-                </div>
-                <p className="text-sm text-muted-foreground truncate mt-1">{user.email}</p>
-                <div className="flex gap-4 text-xs text-muted-foreground mt-2">
-                  <span>Created: {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</span>
-                  {user.updatedAt && (
-                    <span>Updated: {new Date(user.updatedAt).toLocaleDateString()}</span>
-                  )}
+      {/* Tab Content */}
+      {activeTab === 'users' && (
+        <>
+          {/* Filters */}
+          <Card className="p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="search">Search Users</Label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="search"
+                    type="text"
+                    placeholder="Search by name or email..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
                 </div>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="role-filter">Filter by Role</Label>
+                <select
+                  id="role-filter"
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value as any)}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="all">All Roles</option>
+                  <option value="admin">Administrators</option>
+                  <option value="professional">Professionals</option>
+                  <option value="client">Clients</option>
+                </select>
+              </div>
+            </div>
+          </Card>
 
-              <div className="flex items-center gap-3">
-                <div className="flex gap-2">
-                  <Label htmlFor={`role-${user.id}`} className="sr-only">Change role for {user.displayName}</Label>
-                  <select
-                    id={`role-${user.id}`}
-                    value={user.role}
-                    onChange={(e) => updateUserRole(user.id, e.target.value as any)}
-                    disabled={updating === user.id || user.uid === currentUser.uid}
-                    className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <option value="client">Client/User</option>
-                    <option value="professional">Professional/Specialist</option>
-                    <option value="admin">Administrator</option>
-                  </select>
-                </div>
-                {updating === user.id && (
-                  <div className="flex items-center px-3">
-                    <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full"></div>
+          {/* Users List */}
+          <Card className="p-6">
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold mb-4">
+                Users ({filteredUsers.length})
+              </h2>
+
+              {filteredUsers.map((user) => (
+                <div
+                  key={user.id}
+                  className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors gap-4"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {getRoleIcon(user.role)}
+                      <h3 className="font-semibold truncate">{user.displayName || 'Unknown'}</h3>
+                      {user.uid === currentUser.uid && (
+                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">You</span>
+                      )}
+                      <span className={`text-xs px-2 py-1 rounded border ${getRoleColor(user.role)}`}>
+                        {getRoleLabel(user.role)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground truncate mt-1">{user.email}</p>
+                    <div className="flex gap-4 text-xs text-muted-foreground mt-2">
+                      <span>Created: {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</span>
+                      {user.updatedAt && (
+                        <span>Updated: {new Date(user.updatedAt).toLocaleDateString()}</span>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
-            </div>
-          ))}
 
-          {filteredUsers.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Users className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p>No users found matching your filters</p>
+                  <div className="flex items-center gap-3">
+                    <div className="flex gap-2">
+                      <Label htmlFor={`role-${user.id}`} className="sr-only">Change role for {user.displayName}</Label>
+                      <select
+                        id={`role-${user.id}`}
+                        value={user.role}
+                        onChange={(e) => updateUserRole(user.id, e.target.value as any)}
+                        disabled={updating === user.id || user.uid === currentUser.uid}
+                        className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <option value="client">Client/User</option>
+                        <option value="professional">Professional/Specialist</option>
+                        <option value="admin">Administrator</option>
+                      </select>
+                    </div>
+                    {updating === user.id && (
+                      <div className="flex items-center px-3">
+                        <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full"></div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {filteredUsers.length === 0 && (
+                <div className="text-center py-12 text-muted-foreground">
+                  <Users className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                  <p>No users found matching your filters</p>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      </Card>
+          </Card>
+        </>
+      )}
+
+      {activeTab === 'courses' && (
+        <Card className="p-6">
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">Available Courses</h2>
+              <p className="text-sm text-muted-foreground">
+                Assign courses from the General Programs to clients
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {courses.map((course) => (
+                <Card key={course.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                  {/* Course Image */}
+                  <div className={`h-32 ${course.color} relative`}>
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20" />
+                    <div className="absolute top-4 left-4">
+                      <div className="h-10 w-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                        <BookOpen className="h-5 w-5 text-white" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Course Info */}
+                  <div className="p-5 space-y-4">
+                    <div>
+                      <h3 className="mb-1 font-semibold">{course.title}</h3>
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {course.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <UserIcon className="h-4 w-4" />
+                      <span>Instructor: {course.instructor}</span>
+                    </div>
+
+                    {/* Assign Button */}
+                    <Button
+                      onClick={() => handleOpenAssignmentModal(course)}
+                      className="w-full bg-sidebar-primary hover:bg-sidebar-primary/90"
+                    >
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      Assign to Clients
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </Card>
+      )}
 
       {/* Info Card */}
       <Card className="p-4 bg-blue-50 border-blue-200">
@@ -343,6 +445,17 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
           </div>
         </div>
       </Card>
+
+      {/* Assignment Modal */}
+      {assignmentModal.isOpen && (
+        <AssignmentModal
+          isOpen={assignmentModal.isOpen}
+          onClose={handleCloseAssignmentModal}
+          course={assignmentModal.course}
+          currentUser={currentUser}
+          onAssignmentComplete={handleAssignmentComplete}
+        />
+      )}
     </div>
   );
 }

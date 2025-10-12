@@ -9,6 +9,21 @@ export interface Course {
   isAssigned?: boolean;
   assignedDate?: string;
   dueDate?: string;
+  assignedTo?: string[];
+  assignedBy?: string;
+  assignedByRole?: 'admin' | 'professional';
+}
+
+export interface Assignment {
+  id: string;
+  courseId: string;
+  assignedTo: string; // user ID
+  assignedBy: string; // admin/professional ID
+  assignedByRole: 'admin' | 'professional';
+  assignedDate: string;
+  dueDate?: string;
+  status: 'assigned' | 'in-progress' | 'completed';
+  progress: number;
 }
 
 export const courses: Course[] = [

@@ -3,19 +3,78 @@ import { Progress } from './ui/progress';
 import { courses } from '../lib/mockData';
 import { BookOpen, Clock, Calendar } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
+import { db } from '../firebaseConfig';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 
 interface CourseGridProps {
   onCourseSelect: (courseId: string) => void;
+  currentUser?: {
+    uid: string;
+    name: string;
+    email: string;
+  };
 }
 
-export function CourseGrid({ onCourseSelect }: CourseGridProps) {
+export function CourseGrid({ onCourseSelect, currentUser }: CourseGridProps) {
   const [activeTab, setActiveTab] = useState<'general' | 'assigned'>('general');
+  const [assignedCourses, setAssignedCourses] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
   
-  const filteredCourses = courses.filter(course => 
-    activeTab === 'general' ? !course.isAssigned : course.isAssigned
-  );
+  useEffect(() => {
+    if (currentUser && activeTab === 'assigned') {
+      loadAssignedCourses();
+    }
+  }, [currentUser, activeTab]);
+
+  const loadAssignedCourses = async () => {
+    if (!currentUser) return;
+    
+    try {
+      setLoading(true);
+      const assignmentsRef = collection(db, 'assignments');
+      const q = query(assignmentsRef, where('assignedTo', '==', currentUser.uid));
+      const snapshot = await getDocs(q);
+      
+      type Assignment = {
+        id: string;
+        courseId: string;
+        assignedDate?: string;
+        dueDate?: string;
+        progress?: number;
+        [key: string]: any;
+      };
+
+      const assignments: Assignment[] = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Assignment));
+
+      // Get course details for each assignment
+      const coursesWithAssignments = assignments.map(assignment => {
+        const course = courses.find(c => c.id === assignment.courseId);
+        return {
+          ...course,
+          assignment: assignment,
+          isAssigned: true,
+          assignedDate: assignment.assignedDate,
+          dueDate: assignment.dueDate,
+          progress: assignment.progress || 0
+        };
+      });
+
+      setAssignedCourses(coursesWithAssignments);
+    } catch (error) {
+      console.error('Error loading assigned courses:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredCourses = activeTab === 'general' 
+    ? courses.filter(course => !course.isAssigned)
+    : assignedCourses;
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto bg-[#F9FEFF]">
@@ -67,7 +126,12 @@ export function CourseGrid({ onCourseSelect }: CourseGridProps) {
         </div>
       </div>
 
-      {activeTab === 'assigned' && filteredCourses.length === 0 ? (
+      {activeTab === 'assigned' && loading ? (
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="animate-spin h-8 w-8 border-4 border-[#704EE6] border-t-transparent rounded-full mb-4"></div>
+          <p className="text-[#252328]">Loading assigned content...</p>
+        </div>
+      ) : activeTab === 'assigned' && filteredCourses.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <div className="w-16 h-16 mb-4 rounded-full bg-[#E4D7F6] flex items-center justify-center">
             <Calendar className="h-8 w-8 text-[#704EE6]" />

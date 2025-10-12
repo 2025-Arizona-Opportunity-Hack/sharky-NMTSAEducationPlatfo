@@ -138,7 +138,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               onBack={handleBackToCourses}
             />
           ) : (
-            <CourseGrid onCourseSelect={handleCourseSelect} />
+            <CourseGrid onCourseSelect={handleCourseSelect} currentUser={user} />
           )}
         </div>
       </div>

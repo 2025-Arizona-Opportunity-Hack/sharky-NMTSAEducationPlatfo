@@ -17,10 +17,14 @@ import {
   Plus,
   Eye,
   Edit,
-  Trash2
+  Trash2,
+  UserPlus,
+  User as UserIcon
 } from 'lucide-react';
 import { db } from '../firebaseConfig';
 import { collection, getDocs, doc, addDoc, updateDoc, deleteDoc, query, where, orderBy } from 'firebase/firestore';
+import { AssignmentModal } from './AssignmentModal';
+import { courses } from '../lib/mockData';
 
 interface ProfessionalPanelProps {
   currentUser: {
@@ -35,6 +39,10 @@ export function ProfessionalPanel({ currentUser }: ProfessionalPanelProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [assignmentModal, setAssignmentModal] = useState<{
+    isOpen: boolean;
+    course: any;
+  }>({ isOpen: false, course: null });
 
   // Sample data - replace with actual Firestore queries
   const [stats, setStats] = useState({
@@ -65,6 +73,19 @@ export function ProfessionalPanel({ currentUser }: ProfessionalPanelProps) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleOpenAssignmentModal = (course: any) => {
+    setAssignmentModal({ isOpen: true, course });
+  };
+
+  const handleCloseAssignmentModal = () => {
+    setAssignmentModal({ isOpen: false, course: null });
+  };
+
+  const handleAssignmentComplete = () => {
+    setSuccess('Course assigned successfully!');
+    setTimeout(() => setSuccess(''), 3000);
   };
 
   if (loading) {
@@ -264,69 +285,53 @@ export function ProfessionalPanel({ currentUser }: ProfessionalPanelProps) {
 
       {activeTab === 'courses' && (
         <Card className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold">My Courses</h3>
-            <div className="flex gap-2">
-              <Input placeholder="Search courses..." className="w-64" />
-              <Button variant="outline">
-                <Filter className="h-4 w-4" />
-              </Button>
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">Available Courses</h3>
+              <p className="text-sm text-muted-foreground">
+                Assign courses to your clients
+              </p>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { title: 'Advanced Mathematics', students: 32, progress: 75, status: 'active' },
-              { title: 'Physics 101', students: 28, progress: 60, status: 'active' },
-              { title: 'Chemistry Basics', students: 25, progress: 90, status: 'active' },
-              { title: 'Biology Lab', students: 20, progress: 45, status: 'active' },
-              { title: 'Calculus II', students: 18, progress: 100, status: 'completed' },
-              { title: 'Organic Chemistry', students: 22, progress: 30, status: 'active' }
-            ].map((course, index) => (
-              <Card key={index} className="p-4 hover:shadow-lg transition-shadow">
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between">
-                    <h4 className="font-semibold">{course.title}</h4>
-                    <span className={`text-xs px-2 py-1 rounded ${
-                      course.status === 'active'
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-gray-100 text-gray-700'
-                    }`}>
-                      {course.status}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Users className="h-4 w-4" />
-                    {course.students} students
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>Progress</span>
-                      <span>{course.progress}%</span>
-                    </div>
-                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary transition-all"
-                        style={{ width: `${course.progress}%` }}
-                      ></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {courses.map((course) => (
+                <Card key={course.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                  {/* Course Image */}
+                  <div className={`h-32 ${course.color} relative`}>
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20" />
+                    <div className="absolute top-4 left-4">
+                      <div className="h-10 w-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                        <BookOpen className="h-5 w-5 text-white" />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex gap-2 pt-2">
-                    <Button variant="outline" size="sm" className="flex-1">
-                      <Eye className="h-3 w-3 mr-1" />
-                      View
-                    </Button>
-                    <Button variant="outline" size="sm" className="flex-1">
-                      <Edit className="h-3 w-3 mr-1" />
-                      Edit
+                  {/* Course Info */}
+                  <div className="p-5 space-y-4">
+                    <div>
+                      <h4 className="mb-1 font-semibold">{course.title}</h4>
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {course.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <UserIcon className="h-4 w-4" />
+                      <span>Instructor: {course.instructor}</span>
+                    </div>
+
+                    {/* Assign Button */}
+                    <Button
+                      onClick={() => handleOpenAssignmentModal(course)}
+                      className="w-full bg-sidebar-primary hover:bg-sidebar-primary/90"
+                    >
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      Assign to Clients
                     </Button>
                   </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              ))}
+            </div>
           </div>
         </Card>
       )}
@@ -407,6 +412,17 @@ export function ProfessionalPanel({ currentUser }: ProfessionalPanelProps) {
             ))}
           </div>
         </Card>
+      )}
+
+      {/* Assignment Modal */}
+      {assignmentModal.isOpen && (
+        <AssignmentModal
+          isOpen={assignmentModal.isOpen}
+          onClose={handleCloseAssignmentModal}
+          course={assignmentModal.course}
+          currentUser={currentUser}
+          onAssignmentComplete={handleAssignmentComplete}
+        />
       )}
     </div>
   );
