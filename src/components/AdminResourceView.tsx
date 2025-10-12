@@ -50,6 +50,9 @@ export default function AdminResourceView({ onNavigateToUpload }) {
   };
 
   const canAccessResource = (resource) => {
+    // Admins can see all resources
+    if (userRole === 'admin') return true;
+    
     if (!resource.sharedWith) return false;
     
     if (resource.sharedWith.roles && resource.sharedWith.roles.includes(userRole)) {
