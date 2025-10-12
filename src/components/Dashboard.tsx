@@ -4,8 +4,9 @@ import { CourseGrid } from './CourseGrid';
 import { CourseMaterials } from './CourseMaterials';
 import { ProfilePage } from './ProfilePage';
 import { UserManagement } from './UserManagement';
-import { AdminPanel } from './AdminPanel';
+import { EnhancedAdminPanel } from './EnhancedAdminPanel';
 import { ProfessionalPanel } from './ProfessionalPanel';
+import { ContentLibrary } from './ContentLibrary';
 import { Button } from './ui/button';
 import { Menu, X, LogOut } from 'lucide-react';
 import { getUserProfile } from '../firebaseConfig';
@@ -15,19 +16,23 @@ interface DashboardProps {
   onLogout: () => void;
 }
 
-type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
+type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel' | 'content-library';
 
 export function Dashboard({ user, onLogout }: DashboardProps) {
   const [currentView, setCurrentView] = useState<ViewType>('courses');
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userRole, setUserRole] = useState<string>('client');
+  const [userGroups, setUserGroups] = useState<string[]>([]);
 
   useEffect(() => {
-    // Load user role
+    // Load user role and groups
     getUserProfile(user.uid).then(profile => {
       if (profile?.role) {
         setUserRole(profile.role);
+      }
+      if (profile?.userGroups) {
+        setUserGroups(profile.userGroups);
       }
     }).catch(err => console.warn('Could not load user role:', err));
   }, [user.uid]);
@@ -124,11 +129,13 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
           {currentView === 'profile' ? (
             <ProfilePage user={user} />
           ) : currentView === 'admin-panel' ? (
-            <AdminPanel currentUser={user} />
+            <EnhancedAdminPanel currentUser={user} />
           ) : currentView === 'professional-panel' ? (
             <ProfessionalPanel currentUser={user} />
           ) : currentView === 'user-management' ? (
             <UserManagement currentUser={user} />
+          ) : currentView === 'content-library' ? (
+            <ContentLibrary currentUser={user} userRole={userRole} userGroups={userGroups} />
           ) : currentView === 'course-material' && selectedCourse ? (
             <CourseMaterials
               courseId={selectedCourse}

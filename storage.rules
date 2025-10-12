@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Helper function to check if user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return isSignedIn() &&
+             firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Helper function to check if user is professional or admin
+    function isProfessionalOrAdmin() {
+      return isSignedIn() &&
+             (firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'professional' ||
+              firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    // Default: deny all
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Uploads folder - professionals and admins can upload
+    match /uploads/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isProfessionalOrAdmin();
+    }
+
+    // Content folder (videos, articles, documents)
+    match /content/{type}/{fileName} {
+      // Anyone authenticated can read
+      allow read: if isSignedIn();
+
+      // Professionals and admins can upload
+      allow create: if isProfessionalOrAdmin() &&
+                      request.resource.size < 500 * 1024 * 1024; // 500MB max
+
+      // Only admins or the uploader can delete
+      allow delete: if isAdmin();
+    }
+
+    // Course materials
+    match /courses/{courseId}/materials/{fileName} {
+      // Anyone authenticated can read
+      allow read: if isSignedIn();
+
+      // Professionals and admins can upload
+      allow create: if isProfessionalOrAdmin() &&
+                      request.resource.size < 500 * 1024 * 1024; // 500MB max
+
+      // Admins or course owner can delete
+      allow delete: if isAdmin();
+    }
+
+    // Profile images
+    match /profiles/{userId}/{fileName} {
+      // Anyone can read profile images
+      allow read: if true;
+
+      // Users can only upload to their own profile folder
+      allow create, update: if isSignedIn() &&
+                               request.auth.uid == userId &&
+                               request.resource.size < 5 * 1024 * 1024 && // 5MB max for profile images
+                               request.resource.contentType.matches('image/.*');
+
+      // Users can delete their own profile images
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}
