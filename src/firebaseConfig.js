@@ -38,10 +38,10 @@ export const auth = getAuth(app);
 export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
-// Admin credentials (hardcoded for now)
+// Admin credentials from environment variables
+// Note: These are only used for client-side role comparison, not for authentication
 export const ADMIN_CREDENTIALS = {
-  email: import.meta.env.VITE_ADMIN_EMAIL,
-  password: import.meta.env.VITE_ADMIN_PASSWORD
+  email: import.meta.env.VITE_ADMIN_EMAIL || 'admin@nmtsa.edu'
 };
 
 // Simple hash function for sensitive data (client-side obfuscation)
