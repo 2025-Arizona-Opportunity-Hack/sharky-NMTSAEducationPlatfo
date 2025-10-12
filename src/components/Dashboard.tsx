@@ -59,7 +59,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
 
       {/* Sidebar */}
       <div
-        className={`fixed lg:static inset-y-0 left-0 z-30 w-64 transform transition-transform duration-300 lg:transform-none ${
+        className={`fixed lg:static inset-y-0 left-0 z-30 w-80 lg:w-[calc((100vw-8rem)/3)] xl:w-80 max-w-sm transform transition-transform duration-300 lg:transform-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -76,12 +76,13 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile Header */}
-        <div className="lg:hidden border-b border-border bg-background sticky top-0 z-10">
+        <div className="lg:hidden border-b border-sidebar-accent/20 bg-background sticky top-0 z-10">
           <div className="px-4 py-3 flex items-center justify-between">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="text-sidebar-primary hover:bg-sidebar-accent/50 hover:text-sidebar-primary"
             >
               {sidebarOpen ? (
                 <X className="h-5 w-5" />
@@ -89,12 +90,13 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
                 <Menu className="h-5 w-5" />
               )}
             </Button>
-            <h2>Learning Hub</h2>
+            <h2 className="text-foreground font-semibold">Learning Hub</h2>
             <Button
               variant="ghost"
               size="icon"
               onClick={onLogout}
               title="Logout"
+              className="text-sidebar-primary hover:bg-sidebar-accent/50 hover:text-sidebar-primary"
             >
               <LogOut className="h-5 w-5" />
             </Button>
@@ -102,15 +104,16 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
         </div>
 
         {/* Desktop Header */}
-        <div className="hidden lg:block border-b border-border bg-background sticky top-0 z-10">
+        <div className="hidden lg:block border-b border-sidebar-accent/20 bg-background sticky top-0 z-10">
           <div className="px-6 py-4 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Learning Hub</h2>
+            <h2 className="text-xl font-semibold text-foreground">Learning Hub</h2>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">{user.name}</span>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={onLogout}
+                className="border-sidebar-primary text-sidebar-primary hover:bg-sidebar-accent hover:text-sidebar-primary"
               >
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout

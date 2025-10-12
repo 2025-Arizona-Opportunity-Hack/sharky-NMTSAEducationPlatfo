@@ -31,14 +31,21 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #030213;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Brand Colors - NMTSA */
+  --brand-majorelle-blue: #704EE6;
+  --brand-white: #F9FEFF;
+  --brand-pale-purple: #E4D7F6;
+  --brand-dark-purple: #120836;
+  --brand-muted-text: #252328;
+  /* Override sidebar colors with brand colors */
+  --sidebar: var(--brand-majorelle-blue);
+  --sidebar-foreground: var(--brand-white);
+  --sidebar-primary: var(--brand-majorelle-blue);
+  --sidebar-primary-foreground: var(--brand-white);
+  --sidebar-accent: var(--brand-pale-purple);
+  --sidebar-accent-foreground: var(--brand-majorelle-blue);
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: var(--brand-majorelle-blue);
 }
 
 .dark {

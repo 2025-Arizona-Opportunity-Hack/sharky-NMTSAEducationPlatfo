@@ -5,9 +5,70 @@ export interface Course {
   color: string;
   progress: number;
   instructor: string;
+  imageUrl?: string;
+  isAssigned?: boolean;
+  assignedDate?: string;
+  dueDate?: string;
 }
 
-export interface Material {
+export const courses: Course[] = [
+  // General Courses
+  {
+    id: '1',
+    title: 'Therapy Programs',
+    description: 'The core service NMTSA offers is individualized Neurologic Music Therapy sessions. Most often, these are weekly, hour-long, one-on-one sessions with the client\'s regular NMTSA therapist.',
+    color: 'bg-purple-800',
+    progress: 0,
+    instructor: 'NMTSA Team',
+    imageUrl: '/images/media/prog1.avif',
+    isAssigned: false
+  },
+  {
+    id: '2',
+    title: 'Professional Development',
+    description: 'NMTSA provides the opportunity for other therapy professionals to come to our clinic for a period of consultation, collaboration, and self-study.',
+    color: 'bg-purple-800',
+    progress: 0,
+    instructor: 'NMTSA Team',
+    imageUrl: '/images/media/prog2.avif',
+    isAssigned: false
+  },
+  {
+    id: '3',
+    title: 'Community Education',
+    description: 'Part of NMTSA\'s mission is to provide community education and training, related to positive behavioral and communication supports, for persons with autism and other neurologic impairments.',
+    color: 'bg-purple-800',
+    progress: 0,
+    instructor: 'NMTSA Team',
+    imageUrl: '/images/media/prog3.avif',
+    isAssigned: false
+  },
+  {
+    id: '4',
+    title: 'Adapted Music Lessons',
+    description: 'Adapted Lessons are specialized private music lessons for individuals with disabilities. Teachers are Neurologic Music therapists who integrate therapeutic supports into the lesson to optimize learning.',
+    color: 'bg-purple-800',
+    progress: 0,
+    instructor: 'NMTSA Team',
+    imageUrl: '/images/media/prog4.avif',
+    isAssigned: false
+  },
+  // Example of how assigned courses will look (commented out for now)
+  /*
+  {
+    id: '5',
+    title: 'Weekly Therapy Session - October',
+    description: 'Your personalized therapy session including exercises and activities to practice at home.',
+    color: 'bg-blue-600',
+    progress: 30,
+    instructor: 'Dr. Sarah Johnson',
+    imageUrl: '/images/media/prog1.avif',
+    isAssigned: true,
+    assignedDate: '2025-10-01',
+    dueDate: '2025-10-31'
+  }
+  */
+];export interface Material {
   id: string;
   title: string;
   type: 'document' | 'video' | 'image' | 'pdf' | 'text';
@@ -17,237 +78,113 @@ export interface Material {
   order: number;
 }
 
-export const courses: Course[] = [
-  {
-    id: '1',
-    title: 'Introduction to Web Development',
-    description: 'Learn the fundamentals of HTML, CSS, and JavaScript',
-    color: 'bg-blue-500',
-    progress: 65,
-    instructor: 'Dr. Sarah Johnson',
-  },
-  {
-    id: '2',
-    title: 'Data Structures and Algorithms',
-    description: 'Master essential computer science concepts',
-    color: 'bg-purple-500',
-    progress: 40,
-    instructor: 'Prof. Michael Chen',
-  },
-  {
-    id: '3',
-    title: 'Digital Marketing Fundamentals',
-    description: 'Learn modern marketing strategies and tactics',
-    color: 'bg-green-500',
-    progress: 80,
-    instructor: 'Emma Williams',
-  },
-  {
-    id: '4',
-    title: 'Machine Learning Basics',
-    description: 'Introduction to AI and machine learning concepts',
-    color: 'bg-orange-500',
-    progress: 25,
-    instructor: 'Dr. James Rodriguez',
-  },
-  {
-    id: '5',
-    title: 'Graphic Design Principles',
-    description: 'Create stunning visual designs',
-    color: 'bg-pink-500',
-    progress: 90,
-    instructor: 'Lisa Anderson',
-  },
-  {
-    id: '6',
-    title: 'Business Strategy',
-    description: 'Develop winning business strategies',
-    color: 'bg-indigo-500',
-    progress: 50,
-    instructor: 'Robert Thompson',
-  },
-];
-
 export const courseMaterials: Record<string, Material[]> = {
   '1': [
     {
       id: '1-1',
-      title: 'Welcome to Web Development',
+      title: 'Introduction to Neurologic Music Therapy',
       type: 'video',
-      url: 'https://example.com/video1',
-      duration: '10:24',
+      url: 'https://example.com/nmt-intro',
+      duration: '15:30',
       order: 1,
     },
     {
       id: '1-2',
-      title: 'Course Syllabus',
+      title: 'Therapy Session Guidelines',
       type: 'pdf',
-      url: 'https://example.com/syllabus.pdf',
+      url: 'https://example.com/therapy-guidelines.pdf',
       order: 2,
     },
     {
       id: '1-3',
-      title: 'HTML Basics',
-      type: 'text',
-      content: `# HTML Basics
-
-HTML (HyperText Markup Language) is the standard markup language for creating web pages.
-
-## Key Concepts:
-- Elements and Tags
-- Attributes
-- Document Structure
-- Semantic HTML
-
-Start with the basic structure and build from there!`,
-      order: 3,
-    },
-    {
-      id: '1-4',
-      title: 'CSS Fundamentals Tutorial',
-      type: 'video',
-      url: 'https://example.com/video2',
-      duration: '15:30',
-      order: 4,
-    },
-    {
-      id: '1-5',
-      title: 'Project Requirements',
+      title: 'Client Assessment Forms',
       type: 'document',
-      url: 'https://example.com/requirements.doc',
-      order: 5,
-    },
-    {
-      id: '1-6',
-      title: 'CSS Selectors Cheat Sheet',
-      type: 'image',
-      url: 'https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=800',
-      order: 6,
+      url: 'https://example.com/assessment.doc',
+      order: 3,
     },
   ],
   '2': [
     {
       id: '2-1',
-      title: 'Introduction to Algorithms',
-      type: 'video',
-      url: 'https://example.com/video3',
-      duration: '20:15',
+      title: 'Professional Collaboration Opportunities',
+      type: 'text',
+      content: `# Professional Development at NMTSA
+
+NMTSA welcomes therapy professionals for consultation and collaboration.
+
+## What We Offer:
+- Clinical observation opportunities
+- Consultation with experienced NMT therapists
+- Self-study resources
+- Collaborative learning environment
+
+Join us to expand your therapeutic skills!`,
       order: 1,
     },
     {
       id: '2-2',
-      title: 'Big O Notation Explained',
-      type: 'text',
-      content: `# Understanding Big O Notation
-
-Big O notation describes the performance of an algorithm.
-
-## Common Time Complexities:
-- O(1) - Constant time
-- O(log n) - Logarithmic time
-- O(n) - Linear time
-- O(n²) - Quadratic time
-
-Understanding these helps you write efficient code.`,
-      order: 2,
-    },
-    {
-      id: '2-3',
-      title: 'Array Operations Guide',
+      title: 'Application Process',
       type: 'pdf',
-      url: 'https://example.com/arrays.pdf',
-      order: 3,
-    },
-    {
-      id: '2-4',
-      title: 'Linked Lists Visualization',
-      type: 'image',
-      url: 'https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=800',
-      order: 4,
+      url: 'https://example.com/pd-application.pdf',
+      order: 2,
     },
   ],
   '3': [
     {
       id: '3-1',
-      title: 'Digital Marketing Overview',
+      title: 'Community Education Overview',
       type: 'video',
-      url: 'https://example.com/video4',
-      duration: '12:45',
+      url: 'https://example.com/community-edu',
+      duration: '12:20',
       order: 1,
     },
     {
       id: '3-2',
-      title: 'SEO Best Practices',
+      title: 'Training Programs Available',
       type: 'document',
-      url: 'https://example.com/seo.doc',
+      url: 'https://example.com/training-programs.doc',
       order: 2,
     },
     {
       id: '3-3',
-      title: 'Social Media Strategy Template',
+      title: 'Positive Behavioral Supports Guide',
       type: 'pdf',
-      url: 'https://example.com/social.pdf',
+      url: 'https://example.com/behavioral-supports.pdf',
       order: 3,
     },
   ],
   '4': [
     {
       id: '4-1',
-      title: 'What is Machine Learning?',
+      title: 'What are Adapted Music Lessons?',
       type: 'video',
-      url: 'https://example.com/video5',
-      duration: '18:20',
+      url: 'https://example.com/adapted-lessons',
+      duration: '10:45',
       order: 1,
     },
     {
       id: '4-2',
-      title: 'Linear Regression Explained',
+      title: 'Therapeutic Integration Techniques',
       type: 'text',
-      content: `# Linear Regression
+      content: `# Adapted Music Lessons
 
-Linear regression is a fundamental machine learning algorithm.
+Specialized private music lessons designed for individuals with disabilities.
 
-## Key Points:
-- Predicts continuous values
-- Uses a linear equation
-- Minimizes error through optimization
-- Foundation for more complex models
+## Key Features:
+- Neurologic Music Therapist instructors
+- Therapeutic supports integrated into lessons
+- Individualized learning approaches
+- Focus on optimizing each student's potential
 
-Practice with real datasets to understand better!`,
+Music education meets therapeutic support!`,
       order: 2,
     },
-  ],
-  '5': [
     {
-      id: '5-1',
-      title: 'Design Principles Introduction',
-      type: 'video',
-      url: 'https://example.com/video6',
-      duration: '14:10',
-      order: 1,
-    },
-    {
-      id: '5-2',
-      title: 'Color Theory Guide',
-      type: 'image',
-      url: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800',
-      order: 2,
-    },
-  ],
-  '6': [
-    {
-      id: '6-1',
-      title: 'Strategic Planning Framework',
+      id: '4-3',
+      title: 'Lesson Registration Information',
       type: 'pdf',
-      url: 'https://example.com/strategy.pdf',
-      order: 1,
-    },
-    {
-      id: '6-2',
-      title: 'Case Study: Tech Startup Success',
-      type: 'document',
-      url: 'https://example.com/case.doc',
-      order: 2,
+      url: 'https://example.com/lesson-registration.pdf',
+      order: 3,
     },
   ],
 };

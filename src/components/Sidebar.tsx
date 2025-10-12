@@ -14,6 +14,7 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { Separator } from './ui/separator';
+import { ImageWithFallback } from './figma/ImageWithFallback';
 
 type ViewType = 'courses' | 'profile' | 'course-material' | 'user-management' | 'admin-panel' | 'professional-panel';
 
@@ -102,22 +103,26 @@ export function Sidebar({
   ];
 
   return (
-    <div className="h-full bg-sidebar border-r border-sidebar-border flex flex-col">
+    <div className="h-full bg-sidebar flex flex-col">
       {/* Header */}
       <div className="p-4 border-b border-sidebar-border">
         <div className="flex items-center justify-between">
+          {/* Logo */}
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-sidebar-primary rounded-lg flex items-center justify-center">
-              <BookOpen className="h-4 w-4 text-sidebar-primary-foreground" />
+            <div className="w-full flex justify-start">
+              <ImageWithFallback
+                src="/images/media/logo.jpg"
+                alt="NMTSA Logo"
+                className="h-8 w-auto object-contain rounded"
+              />
             </div>
-            <span className="text-sidebar-foreground">Learning Hub</span>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={onClose}
-          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden text-sidebar-foreground hover:bg-sidebar-border"
+              onClick={onClose}
+            >
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -129,32 +134,36 @@ export function Sidebar({
           {menuItems.filter(item => item.visible).map((item, index) => (
             <Button
               key={index}
-              variant={item.active ? 'secondary' : 'ghost'}
-              className="w-full justify-start"
+              variant="ghost"
+              className={`w-full justify-start text-sidebar-foreground transition-all duration-200 ${
+                item.active
+                  ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/90'
+                  : 'hover:bg-sidebar-border'
+              }`}
               onClick={() => {
                 item.onClick();
                 onClose();
               }}
             >
-              <item.icon className="h-4 w-4 mr-3" />
+              <item.icon className={`h-4 w-4 mr-3 ${item.active ? 'text-sidebar-accent-foreground' : 'text-sidebar-foreground'}`} />
               {item.label}
             </Button>
           ))}
         </div>
       </ScrollArea>
 
-      <Separator />
+      <Separator className="border-sidebar-border" />
 
       {/* User Profile */}
       <div className="p-4 space-y-3">
         <div className="flex items-center gap-3">
           <Avatar>
-            <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">
+            <AvatarFallback className="bg-sidebar-border text-sidebar-foreground">
               {user.name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-sidebar-foreground truncate">
+            <p className="text-sm text-sidebar-foreground truncate font-medium">
               {user.name}
             </p>
             <p className="text-xs text-sidebar-foreground/60 truncate">
@@ -163,9 +172,9 @@ export function Sidebar({
           </div>
         </div>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="w-full justify-start"
+          className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-border border border-sidebar-border"
           onClick={onLogout}
         >
           <LogOut className="h-4 w-4 mr-2" />
